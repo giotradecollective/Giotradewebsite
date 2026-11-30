@@ -24,8 +24,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 @media(max-width:560px){.hnav a{display:none}}
 .demo{display:none;background:var(--warn);color:#000;text-align:center;font:600 .75rem/1 system-ui;letter-spacing:.08em;padding:9px}
 .hero{padding:56px 0 20px}
-.eyebrow{font:600 .75rem/1 system-ui;letter-spacing:.14em;color:var(--gold)}
-h1{font:400 clamp(2rem,5vw,3.2rem)/1.1 Georgia,"Times New Roman",serif;margin:14px 0 8px;color:var(--tx)}
+h1{font:400 clamp(2rem,5vw,3.2rem)/1.1 Georgia,"Times New Roman",serif;margin:0 0 8px;color:var(--tx)}
 .sub{color:var(--mu);margin:0;max-width:560px}
 .navrow{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:34px}
 .navlbl{font:600 .78rem/1 system-ui;letter-spacing:.06em;color:var(--mu);width:100%}
@@ -71,7 +70,6 @@ footer a{color:#555}
 
 <main class="wrap">
   <div class="hero">
-    <div class="eyebrow">GIOTRADE Group</div>
     <h1>GIOTRADE Balanced Synth Investment</h1>
     <p class="sub">Cumulative and daily returns. Inception 25 November 2026.</p>
     <div class="navrow">
@@ -199,18 +197,18 @@ function chart(){
   shown.forEach(i=>{g+=`<text x="${X(i).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#767676">${fmtS(a[i][0])}</text>`});
 
   let dots="";
-  if(n<=45)pts.forEach((p,i)=>{if(i<n-1)dots+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#fff" stroke="#8a6d2b" stroke-width="2"/>`});
+  if(n<=45)pts.forEach((p,i)=>{if(i<n-1)dots+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#fff" stroke="#111" stroke-width="2"/>`});
   const lp=pts[n-1];
 
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
-  svg.innerHTML=`<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8923f" stop-opacity=".30"/><stop offset="1" stop-color="#b8923f" stop-opacity="0"/></linearGradient></defs>
+  svg.innerHTML=`<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111" stop-opacity=".14"/><stop offset="1" stop-color="#111" stop-opacity="0"/></linearGradient></defs>
     ${g}
     ${n>1?`<path d="${line}L${pts[n-1][0].toFixed(1)},${base.toFixed(1)}L${pts[0][0].toFixed(1)},${base.toFixed(1)}Z" fill="url(#gd)"/>`:""}
-    <path d="${line}" fill="none" stroke="#8a6d2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${line}" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     ${dots}
     <line id="vl" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>
-    <circle id="hd" r="5.5" fill="#fff" stroke="#8a6d2b" stroke-width="2.5" style="display:none"/>
-    <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="6" fill="#8a6d2b" stroke="#fff" stroke-width="2.5"/>
+    <circle id="hd" r="5.5" fill="#fff" stroke="#111" stroke-width="2.5" style="display:none"/>
+    <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="6" fill="#111" stroke="#fff" stroke-width="2.5"/>
     <rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
   V={pts,n,a};
   show(n-1,false);
