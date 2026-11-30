@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GIOTRADE Balanced Synth Fund | GIOTRADE Group</title>
-<meta name="description" content="Net asset value and daily returns of the GIOTRADE Balanced Synth Fund.">
+<meta name="description" content="Cumulative and daily returns of the GIOTRADE Balanced Synth Fund.">
 <link rel="canonical" href="https://giotradegroup.co.za/balanced-fund.html">
 <link rel="icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
@@ -74,9 +74,9 @@ footer p{margin:0 0 10px;max-width:880px}
   <div class="hero">
     <div class="eyebrow">GIOTRADE Group</div>
     <h1>GIOTRADE Balanced Synth Fund</h1>
-    <p class="sub">Net asset value and daily returns. Inception 25 November 2026.</p>
+    <p class="sub">Cumulative and daily returns. Inception 25 November 2026.</p>
     <div class="navrow">
-      <div class="navlbl">Net asset value &middot; index, base 100 at inception</div>
+      <div class="navlbl">Cumulative return since inception</div>
       <div id="nav">&ndash;</div><div id="day"></div>
     </div>
   </div>
@@ -86,20 +86,21 @@ footer p{margin:0 0 10px;max-width:880px}
 
 <footer><div class="wrap">
   <p id="upd">&nbsp;</p>
-  <p>Figures are unaudited. NAV is shown as an index starting at 100 on the inception date and is adjusted for contributions and withdrawals. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. Information on this page is general and does not constitute financial, investment, legal or tax advice.</p>
+  <p>Returns are shown as cumulative percentage return since inception on 25 November 2026. Daily return is the percentage change from the previous day. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. Information on this page is general and does not constitute financial, investment, legal or tax advice.</p>
   <p>GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms.html">Terms of Use</a> &middot; <a href="/privacy.html">Privacy Policy</a></p>
 </div></footer>
 
 <script>
 /* ── CONFIG ────────────────────────────────────────────────────────────
    One Supabase row: table fund_feed, id = 1 (data jsonb, updated_at).
-   data = { nav, as_of, inception, history: [["2026-11-25", 100.0], ...] }
+   data = { nav, as_of, inception, history: [["2026-11-25", 0], ...] }  (nav and history values = cumulative return in %)
    Use the PUBLIC anon key only (read-only policy). */
 const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",table:"fund_feed",pollMs:10000,staleMin:10};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pct=v=>(v>=0?"+":"")+v.toFixed(2)+"%";
+const num=v=>v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const pct=v=>(v>=0?"+":"")+num(v)+"%";
 const cls=v=>v>=0?"up":"dn";
 const fmtD=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"});
 const isDemo=new URLSearchParams(location.search).has("demo");
@@ -109,8 +110,8 @@ let last=null,S=[],view=null;
 function demoData(){
   let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   const h=[];let n=100;const d=new Date("2026-01-01"),end=new Date();end.setDate(end.getDate()-1);
-  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;n*=1+(r()-.46)*.009;h.push([d.toISOString().slice(0,10),+n.toFixed(2)]);}
-  return{updated_at:new Date().toISOString(),nav:+(n*(1+(r()-.5)*.003)).toFixed(2),history:h };
+  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;n*=1+(r()-.46)*.009;h.push([d.toISOString().slice(0,10),+(n-100).toFixed(2)]);}
+  return{updated_at:new Date().toISOString(),nav:+(n*(1+(r()-.5)*.003)-100).toFixed(2),history:h };
 }
 async function load(){
   if(isDemo)return demoData();
@@ -127,28 +128,30 @@ function empty(msg){$("body").innerHTML=`<div class="empty">${msg}</div>`;$("nav
 
 function render(d){
   const h=(d.history||[]).filter(p=>Array.isArray(p)&&p.length===2);
-  const nav=Number(d.nav);
-  if(!isFinite(nav))return empty("Fund data is not available right now.");
+  const cum=Number(d.nav);
+  if(!isFinite(cum))return empty("Fund data is not available right now.");
   const ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
-  S=h.slice();
-  if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,nav];else S.push([ud,nav]);
-  const prev=S.length>1?S[S.length-2][1]:100,day=(nav/prev-1)*100;
-  $("nav").textContent=nav.toFixed(2);
-  $("day").className=cls(day);$("day").textContent=(day>=0?"▲ ":"▼ ")+pct(day)+" today";
+  /* feed values are cumulative return in %; the inception row is the 0% starting point */
+  S=h.map(([dt,v])=>[dt,dt===d.inception?0:Number(v)]);
+  if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,cum];else S.push([ud,cum]);
+  const ret=(c,p)=>{const r=((1+c/100)/(1+p/100)-1)*100;return isFinite(r)?r:0};
+  const prev=S.length>1?S[S.length-2][1]:0,day=ret(cum,prev);
+  $("nav").className=cls(cum);$("nav").textContent=pct(cum);
+  $("day").className=cls(day);$("day").textContent=(day>=0?"\u25B2 ":"\u25BC ")+pct(day)+" today";
 
-  const rows=S.map(([d,n],i)=>[d,n,(n/(i?S[i-1][1]:100)-1)*100]).reverse();
-  $("body").innerHTML=`<section><h2>NAV performance</h2><div class="chartbox"><div id="tip"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="NAV chart"></svg></div></section>
-  <section><h2>Daily returns</h2><div class="scroll tall"><table><tr><th>Date</th><th>NAV</th><th>Daily return</th></tr>${rows.map(([d,n,r])=>`<tr><td>${fmtD(d)}</td><td>${n.toFixed(2)}</td><td class="${cls(r)}">${pct(r)}</td></tr>`).join("")}</table></div></section>`;
+  const rows=S.map(([dt,c],i)=>[dt,c,ret(c,i?S[i-1][1]:0)]).reverse();
+  $("body").innerHTML=`<section><h2>Cumulative return</h2><div class="chartbox"><div id="tip"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="Cumulative return chart"></svg></div></section>
+  <section><h2>Daily returns</h2><div class="scroll tall"><table><tr><th>Date</th><th>Cumulative return</th><th>Daily return</th></tr>${rows.map(([dt,c,r])=>`<tr><td>${fmtD(dt)}</td><td class="${cls(c)}">${pct(c)}</td><td class="${cls(r)}">${pct(r)}</td></tr>`).join("")}</table></div></section>`;
   chart();
 }
 
 function chart(){
-  const n=S.length;let a=S;
+  const a=S;
   const W=800,H=280,v=a.map(p=>p[1]);let lo=Math.min(...v),hi=Math.max(...v);
   if(hi-lo<.5){lo-=.25;hi+=.25}const pd=(hi-lo)*.12;lo-=pd;hi+=pd;
   const X=i=>a.length<2?W/2:i/(a.length-1)*W,Y=x=>H-10-(x-lo)/(hi-lo)*(H-20);
   const line=a.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
-  let g="";for(let i=0;i<4;i++){const val=lo+(hi-lo)*i/3,y=Y(val);g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="4" y="${y-5}" fill="rgba(255,255,255,.4)" font-size="11">${val.toFixed(1)}</text>`;}
+  let g="";for(let i=0;i<4;i++){const val=lo+(hi-lo)*i/3,y=Y(val);g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="4" y="${y-5}" fill="rgba(255,255,255,.4)" font-size="11">${Math.round(val).toLocaleString("en-US")}%</text>`;}
   $("ch").innerHTML=`<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a96a" stop-opacity=".28"/><stop offset="1" stop-color="#c9a96a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${line}L${W},${H}L0,${H}Z" fill="url(#gd)"/><path d="${line}" fill="none" stroke="#c9a96a" stroke-width="2" vector-effect="non-scaling-stroke"/><circle id="dot" r="4.5" fill="#c9a96a" stroke="#0a0a0a" stroke-width="2" style="display:none"/>`;
   view={a,X,Y,W};tip(a.length-1);
   const svg=$("ch");
@@ -158,7 +161,7 @@ function chart(){
 function tip(i){
   const{a,X,Y}=view,p=a[i],dot=$("dot");
   dot.style.display="";dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(p[1]));
-  $("tip").textContent=fmtD(p[0])+"  ·  NAV "+p[1].toFixed(2);
+  $("tip").textContent=fmtD(p[0])+"  \u00B7  Return "+pct(p[1]);
 }
 
 /* ── LOOP ──────────────────────────────────────────────────────────── */
