@@ -113,7 +113,7 @@
 
 <nav class="portal-nav">
   <div class="portal-nav__brand">GIOTRADE<span>CLIENT PORTAL</span></div>
-  <a href="index.html" class="portal-nav__back">Back to site</a>
+  <a href="/" class="portal-nav__back">Back to site</a>
 </nav>
 
 <div class="portal">
@@ -127,18 +127,18 @@
       <div class="side__news">
         <div class="side__news-label">
           <span>Latest from Giotrade Network</span>
-          <a href="index.html#news">View all</a>
+          <a href="/#news">View all</a>
         </div>
         <div class="news-mini">
-          <a class="news-mini-item" href="index.html#news">
+          <a class="news-mini-item" href="/#news">
             <div class="news-mini-item__meta">Economy &middot; 27 November 2026</div>
             <div class="news-mini-item__title">The Rising Cyber Threat: Why Cyberattacks Are Becoming an Economic Risk</div>
           </a>
-          <a class="news-mini-item" href="index.html#news">
+          <a class="news-mini-item" href="/#news">
             <div class="news-mini-item__meta">Tech &amp; Economy &middot; 27 November 2026</div>
             <div class="news-mini-item__title">The World&rsquo;s Chip War: Why Semiconductors Have Become a Strategic Economic Weapon</div>
           </a>
-          <a class="news-mini-item" href="index.html#news">
+          <a class="news-mini-item" href="/#news">
             <div class="news-mini-item__meta">Markets &amp; Investment &middot; 14 October 2026</div>
             <div class="news-mini-item__title">The Next Opportunity on Wall Street: Where Should Investors Look in US Stocks?</div>
           </a>
@@ -166,7 +166,7 @@
 
         <div class="field-row">
           <label class="remember"><input type="checkbox" name="remember"/> Keep me signed in</label>
-          <a href="forgot-password.html" class="forgot-link">Forgot password?</a>
+          <a href="/forgot-password" class="forgot-link">Forgot password?</a>
         </div>
 
         <div id="turnstile-widget"></div>
@@ -214,7 +214,7 @@
   // If already logged in, skip straight to the dashboard.
   (async () => {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (session) window.location.href = 'dashboard.html';
+    if (session) window.location.href = '/dashboard';
   })();
 
   // ── Biometric login (fingerprint / face) ─────────────────────────
@@ -235,7 +235,7 @@
     btn.disabled = true;
     try {
       await Biometric.login();
-      window.location.href = 'dashboard.html';
+      window.location.href = '/dashboard';
     } catch (err) {
       if (err && err.name === 'NotAllowedError') {
         showMessage('Biometric sign-in was cancelled or no biometric login is set up on this device. Log in with your password, then enable it from your dashboard.', true);
@@ -312,7 +312,7 @@
       return;
     }
 
-    window.location.href = 'dashboard.html';
+    window.location.href = '/dashboard';
   });
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
