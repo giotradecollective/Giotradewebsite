@@ -57,6 +57,7 @@
     <ul class="nav__links">
       <li><a href="about-us.html">About Us</a></li>
       <li><a href="investment-solutions.html" aria-current="page">Investment Solutions</a></li>
+      <li><a href="balanced-fund.html">Track Fund</a></li>
       <li><a href="technologies.html">Technologies</a></li>
       <li><a href="network.html">Network</a></li>
       <li><a href="nexgen.html">NexGen</a></li>
@@ -73,6 +74,7 @@
     <button class="nav__mobile-close" aria-label="Close menu" onclick="closeMobileNav()">&#x2715;</button>
     <a href="about-us.html" onclick="closeMobileNav()">About Us</a>
     <a href="investment-solutions.html" onclick="closeMobileNav()">Investment Solutions</a>
+    <a href="balanced-fund.html" onclick="closeMobileNav()">Track Fund</a>
     <a href="technologies.html" onclick="closeMobileNav()">Technologies</a>
     <a href="network.html" onclick="closeMobileNav()">Network</a>
     <a href="nexgen.html" onclick="closeMobileNav()">NexGen</a>
@@ -529,7 +531,8 @@
         teaser:"Scale unlocks opportunity. Our managed funds grant access to strategies built for capital at a different order of magnitude.",
         desc:[
           "Certain opportunities only reveal themselves at scale, and pooling capital is how sophisticated investors reach them. Our Giotrade managed funds grant exposure to diversified strategies spanning synthetic indices, equities, and commodities, unified under a single professionally governed structure.",
-          "You gain the diversification and scale advantages that come from a larger pool of capital, without sacrificing the research discipline and rigorous oversight that defines every service we deliver."
+          "You gain the diversification and scale advantages that come from a larger pool of capital, without sacrificing the research discipline and rigorous oversight that defines every service we deliver.",
+          "<a href=\"#funds\" style=\"color:#fff;text-decoration:underline;text-underline-offset:4px;\">See the GIOTRADE Balanced Fund and track its NAV</a>"
         ],
         points:["Diversified exposure across all three of our core markets within a single vehicle","Access to strategies that scale alone makes possible, unreachable to capital acting in isolation","Governed by the same research discipline and oversight that underpins every service we offer"]
       }
@@ -572,6 +575,124 @@
   })();
   </script>
   </div>
+</section>
+<section class="section" id="funds">
+  <style>
+    .fd{margin-top:44px;border-top:1px solid rgba(255,255,255,0.1);padding-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:start;max-width:1000px;}
+    .fd__name{font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:300;color:var(--white);line-height:1.15;margin-bottom:14px;}
+    .fd__desc{font-size:0.9rem;font-weight:300;line-height:1.82;color:rgba(255,255,255,0.55);max-width:420px;margin-bottom:28px;}
+    .fd__meta{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:30px;font-size:0.78rem;font-weight:300;color:rgba(255,255,255,0.55);}
+    .fd__meta b{display:block;font-weight:400;color:#fff;font-size:0.95rem;margin-top:4px;}
+    .fd__live{border:1px solid rgba(255,255,255,0.12);padding:26px 28px 18px;}
+    .fd__status{display:flex;align-items:center;gap:8px;font-size:0.72rem;font-weight:300;color:rgba(255,255,255,0.55);margin-bottom:18px;}
+    .fd__status i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.4);}
+    .fd__status.is-live i{background:#3ecf8e;animation:fd-pulse 1.8s ease-in-out infinite;}
+    .fd__status.is-warn i{background:#f5b942;}
+    .fd__status.is-off i{background:#ff6b6b;}
+    @keyframes fd-pulse{50%{opacity:.3}}
+    @media (prefers-reduced-motion:reduce){.fd__status.is-live i{animation:none}}
+    .fd__navrow{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
+    .fd__nav{font-size:clamp(2.6rem,6vw,3.8rem);font-weight:200;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
+    .fd__day{font-size:0.95rem;font-weight:400;}
+    .fd__day.up{color:#3ecf8e}.fd__day.dn{color:#ff6b6b}
+    .fd__navlbl{font-size:0.72rem;font-weight:300;color:rgba(255,255,255,0.45);margin-top:10px;}
+    .fd__spark{display:block;width:100%;height:84px;margin-top:22px;}
+    .fd__sparklbl{display:flex;justify-content:space-between;font-size:0.68rem;font-weight:300;color:rgba(255,255,255,0.4);margin-top:6px;}
+    .fd__upd{font-size:0.68rem;font-weight:300;color:rgba(255,255,255,0.35);margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);}
+    .fd__note{max-width:1000px;margin-top:22px;font-size:0.68rem;font-weight:300;line-height:1.7;color:rgba(255,255,255,0.35);}
+    @media (max-width:820px){.fd{grid-template-columns:1fr;gap:32px;}}
+  </style>
+
+  <div class="section__label">Our Funds</div>
+  <h2 class="section__title" style="max-width:700px;">Follow your capital.<br>Day by day.</h2>
+
+  <div class="fd">
+    <div>
+      <div class="fd__name">GIOTRADE Balanced Fund</div>
+      <p class="fd__desc">A professionally governed fund with its net asset value and daily returns published openly, so you can see how it is performing without waiting for a statement.</p>
+      <div class="fd__meta">
+        <div>Inception<b>25 November 2026</b></div>
+        <div>NAV basis<b>Index, base 100</b></div>
+      </div>
+      <a href="balanced-fund.html" class="btn-findout"><span>Track Fund</span></a>
+    </div>
+
+    <div class="fd__live" aria-live="polite">
+      <div class="fd__status" id="fd-status"><i></i><span id="fd-status-t">Connecting</span></div>
+      <div class="fd__navrow">
+        <div class="fd__nav" id="fd-nav">&ndash;</div>
+        <div class="fd__day" id="fd-day"></div>
+      </div>
+      <div class="fd__navlbl">Net asset value, base 100 at inception</div>
+      <svg class="fd__spark" id="fd-spark" viewBox="0 0 400 84" preserveAspectRatio="none" role="img" aria-label="Recent NAV trend"></svg>
+      <div class="fd__sparklbl"><span id="fd-from"></span><span id="fd-to"></span></div>
+      <div class="fd__upd" id="fd-upd">&nbsp;</div>
+    </div>
+  </div>
+
+  <p class="fd__note">Figures are unaudited and adjusted for contributions and withdrawals. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. This information is general and does not constitute financial, investment, legal or tax advice. GIOTRADE Investment Solutions operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002.</p>
+
+  <script>
+  (function(){
+    var CFG={
+      url:"https://ahtjhlspthpakywljmcn.supabase.co",
+      key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",
+      table:"fund_feed",pollMs:15000,staleMin:10
+    };
+    var $=function(id){return document.getElementById(id)};
+    var last=null;
+
+    function fmtD(d){return new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"})}
+    function setStatus(cls,t){$("fd-status").className="fd__status "+cls;$("fd-status-t").textContent=t}
+
+    function spark(S){
+      var a=S.slice(-30),svg=$("fd-spark");
+      if(a.length<2){svg.innerHTML="";$("fd-from").textContent="";$("fd-to").textContent="";return}
+      var v=a.map(function(p){return p[1]}),lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);
+      if(hi-lo<.5){lo-=.25;hi+=.25}
+      var pd=(hi-lo)*.15;lo-=pd;hi+=pd;
+      var X=function(i){return i/(a.length-1)*400},Y=function(x){return 80-(x-lo)/(hi-lo)*76};
+      var line=a.map(function(p,i){return(i?"L":"M")+X(i).toFixed(1)+","+Y(p[1]).toFixed(1)}).join("");
+      svg.innerHTML='<path d="'+line+'" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+      $("fd-from").textContent=fmtD(a[0][0]);$("fd-to").textContent=fmtD(a[a.length-1][0]);
+    }
+
+    function render(d,ok){
+      var nav=Number(d.nav);
+      if(!isFinite(nav))throw new Error("bad nav");
+      var h=(d.history||[]).filter(function(p){return Array.isArray(p)&&p.length===2});
+      var ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
+      var S=h.slice();
+      if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,nav];else S.push([ud,nav]);
+      var prev=S.length>1?S[S.length-2][1]:100,day=(nav/prev-1)*100;
+      $("fd-nav").textContent=nav.toFixed(2);
+      var dayEl=$("fd-day");
+      dayEl.className="fd__day "+(day>=0?"up":"dn");
+      dayEl.textContent=(day>=0?"\u25B2 +":"\u25BC ")+day.toFixed(2)+"% today";
+      spark(S);
+      var age=(Date.now()-new Date(d.updated_at))/6e4;
+      $("fd-upd").textContent="Last updated "+new Date(d.updated_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"medium",timeStyle:"short"})+" (SAST)"+(ok?"":" \u00B7 connection lost, showing last update");
+      if(!ok)setStatus("is-off","Offline");
+      else if(age>CFG.staleMin)setStatus("is-warn","Delayed");
+      else setStatus("is-live","Live");
+    }
+
+    function tick(){
+      fetch(CFG.url+"/rest/v1/"+CFG.table+"?id=eq.1&select=data,updated_at",{cache:"no-store",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key}})
+        .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+        .then(function(rows){
+          var row=rows[0];if(!row||!row.data)throw new Error("empty");
+          last=Object.assign({},row.data,{updated_at:row.updated_at});
+          render(last,true);
+        })
+        .catch(function(){
+          if(last){try{render(last,false)}catch(e){}}
+          else{setStatus("is-off","Offline");$("fd-upd").textContent="Live fund data is not available right now. Open the fund page to try again."}
+        });
+    }
+    tick();setInterval(tick,CFG.pollMs);
+  })();
+  </script>
 </section>
 <section class="section" id="contact" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
   <div class="section__label">Get In Touch</div>
