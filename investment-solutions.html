@@ -532,7 +532,7 @@
         desc:[
           "Certain opportunities only reveal themselves at scale, and pooling capital is how sophisticated investors reach them. Our Giotrade managed funds grant exposure to diversified strategies spanning synthetic indices, equities, and commodities, unified under a single professionally governed structure.",
           "You gain the diversification and scale advantages that come from a larger pool of capital, without sacrificing the research discipline and rigorous oversight that defines every service we deliver.",
-          "<a href=\"#funds\" style=\"color:#fff;text-decoration:underline;text-underline-offset:4px;\">See the GIOTRADE Balanced Fund and track its NAV</a>"
+          "<a href=\"#funds\" style=\"color:#fff;text-decoration:underline;text-underline-offset:4px;\">See the GIOTRADE Balanced Synth Fund and track its returns</a>"
         ],
         points:["Diversified exposure across all three of our core markets within a single vehicle","Access to strategies that scale alone makes possible, unreachable to capital acting in isolation","Governed by the same research discipline and oversight that underpins every service we offer"]
       }
@@ -608,11 +608,11 @@
 
   <div class="fd">
     <div>
-      <div class="fd__name">GIOTRADE Balanced Fund</div>
-      <p class="fd__desc">A professionally governed fund with its net asset value and daily returns published openly, so you can see how it is performing without waiting for a statement.</p>
+      <div class="fd__name">GIOTRADE Balanced Synth Fund</div>
+      <p class="fd__desc">A professionally governed fund with its cumulative and daily returns published openly, so you can see how it is performing without waiting for a statement.</p>
       <div class="fd__meta">
         <div>Inception<b>25 November 2026</b></div>
-        <div>NAV basis<b>Index, base 100</b></div>
+        <div>Returns shown<b>Cumulative and daily</b></div>
       </div>
       <a href="balanced-fund.html" class="btn-findout"><span>Track Fund</span></a>
     </div>
@@ -623,14 +623,14 @@
         <div class="fd__nav" id="fd-nav">&ndash;</div>
         <div class="fd__day" id="fd-day"></div>
       </div>
-      <div class="fd__navlbl">Net asset value, base 100 at inception</div>
-      <svg class="fd__spark" id="fd-spark" viewBox="0 0 400 84" preserveAspectRatio="none" role="img" aria-label="Recent NAV trend"></svg>
+      <div class="fd__navlbl">Cumulative return since inception</div>
+      <svg class="fd__spark" id="fd-spark" viewBox="0 0 400 84" preserveAspectRatio="none" role="img" aria-label="Recent return trend"></svg>
       <div class="fd__sparklbl"><span id="fd-from"></span><span id="fd-to"></span></div>
       <div class="fd__upd" id="fd-upd">&nbsp;</div>
     </div>
   </div>
 
-  <p class="fd__note">Figures are unaudited and adjusted for contributions and withdrawals. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. This information is general and does not constitute financial, investment, legal or tax advice. GIOTRADE Investment Solutions operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002.</p>
+  <p class="fd__note">Returns are shown as cumulative percentage return since inception. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. This information is general and does not constitute financial, investment, legal or tax advice. GIOTRADE Investment Solutions operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002.</p>
 
   <script>
   (function(){
@@ -641,6 +641,8 @@
     };
     var $=function(id){return document.getElementById(id)};
     var last=null;
+    function num(v){return v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+    function pct(v){return(v>=0?"+":"")+num(v)+"%"}
 
     function fmtD(d){return new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"})}
     function setStatus(cls,t){$("fd-status").className="fd__status "+cls;$("fd-status-t").textContent=t}
@@ -658,17 +660,20 @@
     }
 
     function render(d,ok){
-      var nav=Number(d.nav);
-      if(!isFinite(nav))throw new Error("bad nav");
+      var cum=Number(d.nav);
+      if(!isFinite(cum))throw new Error("bad value");
       var h=(d.history||[]).filter(function(p){return Array.isArray(p)&&p.length===2});
       var ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
-      var S=h.slice();
-      if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,nav];else S.push([ud,nav]);
-      var prev=S.length>1?S[S.length-2][1]:100,day=(nav/prev-1)*100;
-      $("fd-nav").textContent=nav.toFixed(2);
+      /* feed values are cumulative return in %; the inception row is the 0% starting point */
+      var S=h.map(function(p){return[p[0],p[0]===d.inception?0:Number(p[1])]});
+      if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,cum];else S.push([ud,cum]);
+      var prev=S.length>1?S[S.length-2][1]:0;
+      var day=((1+cum/100)/(1+prev/100)-1)*100;
+      if(!isFinite(day))day=0;
+      $("fd-nav").textContent=pct(cum);
       var dayEl=$("fd-day");
       dayEl.className="fd__day "+(day>=0?"up":"dn");
-      dayEl.textContent=(day>=0?"\u25B2 +":"\u25BC ")+day.toFixed(2)+"% today";
+      dayEl.textContent=(day>=0?"\u25B2 ":"\u25BC ")+pct(day)+" today";
       spark(S);
       var age=(Date.now()-new Date(d.updated_at))/6e4;
       $("fd-upd").textContent="Last updated "+new Date(d.updated_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"medium",timeStyle:"short"})+" (SAST)"+(ok?"":" \u00B7 connection lost, showing last update");
