@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIOTRADE Balanced Fund | GIOTRADE Group</title>
+<meta name="description" content="Net asset value and daily returns of the GIOTRADE Balanced Fund.">
+<link rel="canonical" href="https://giotradegroup.co.za/balanced-fund.html">
+<link rel="icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+<style>
+:root{--bg:#0a0a0a;--panel:#111;--line:rgba(255,255,255,.09);--tx:rgba(255,255,255,.88);--mu:rgba(255,255,255,.5);--gold:#c9a96a;--up:#3ecf8e;--dn:#ff6b6b;--warn:#f5b942;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{text-decoration:none;font:600 .8rem/1 system-ui;letter-spacing:.28em}
+.brand span{color:var(--mu);font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:8px;font:600 .68rem/1 system-ui;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mu)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--mu)}
+.chip.live{color:var(--up)}.chip.live i{background:var(--up);animation:p 1.6s infinite}
+.chip.warn{color:var(--warn)}.chip.warn i{background:var(--warn)}
+.chip.off{color:var(--dn)}.chip.off i{background:var(--dn)}
+@keyframes p{50%{opacity:.25}}
+.demo{display:none;background:var(--warn);color:#000;text-align:center;font:600 .75rem/1 system-ui;letter-spacing:.08em;padding:9px}
+.hero{padding:56px 0 28px}
+.eyebrow{font:600 .7rem/1 system-ui;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(2rem,5vw,3.2rem)/1.1 Georgia,"Times New Roman",serif;margin:14px 0 8px}
+.sub{color:var(--mu);margin:0;max-width:560px}
+.navrow{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:34px}
+.navlbl{font:600 .68rem/1 system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);width:100%}
+#nav{font:400 clamp(3rem,9vw,5rem)/1 Georgia,serif}
+#day{font:600 1.05rem/1 system-ui;padding-bottom:10px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:30px 0}
+.tile{background:var(--bg);padding:18px 16px}
+.tile b{display:block;font:600 .64rem/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.tile span{font:400 1.45rem/1 Georgia,serif}
+section{margin:44px 0}
+h2{font:600 .72rem/1 system-ui;letter-spacing:.22em;text-transform:uppercase;color:var(--mu);margin:0 0 16px;display:flex;justify-content:space-between;align-items:center}
+.rng button{background:none;border:1px solid var(--line);color:var(--mu);font:600 .65rem/1 system-ui;letter-spacing:.1em;padding:7px 11px;margin-left:6px;border-radius:4px;cursor:pointer}
+.rng button.on{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+.chartbox{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px 10px 6px}
+svg{display:block;width:100%;height:auto;touch-action:none}
+#tip{position:absolute;top:10px;left:16px;font:600 .72rem/1.4 system-ui;color:var(--mu);pointer-events:none}
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
+th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line)}
+th{font:600 .64rem/1 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);background:var(--panel)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.mt td.m{font-variant-numeric:tabular-nums}
+.tall{max-height:440px;overflow:auto}
+.empty{padding:70px 20px;text-align:center;color:var(--mu);border:1px solid var(--line);background:var(--panel)}
+footer{border-top:1px solid var(--line);padding:30px 0 60px;color:rgba(255,255,255,.38);font-size:.72rem;line-height:1.7}
+footer p{margin:0 0 10px;max-width:880px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:36px}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo">DEMO DATA &mdash; ILLUSTRATIVE ONLY, NOT REAL FUND PERFORMANCE</div>
+<header><div class="wrap">
+  <a class="brand" href="/">GIOTRADE <span>GROUP</span></a>
+  <span class="chip" id="chip"><i></i><em id="chipt">Connecting</em></span>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">GIOTRADE Group</div>
+    <h1>GIOTRADE Balanced Fund</h1>
+    <p class="sub">Net asset value and daily returns. Inception 25 November 2026.</p>
+    <div class="navrow">
+      <div class="navlbl">Net asset value &middot; index, base 100 at inception</div>
+      <div id="nav">&ndash;</div><div id="day"></div>
+    </div>
+  </div>
+
+  <div id="body"></div>
+</main>
+
+<footer><div class="wrap">
+  <p id="upd">&nbsp;</p>
+  <p>Figures are unaudited. NAV is shown as an index starting at 100 on the inception date and is adjusted for contributions and withdrawals. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. Information on this page is general and does not constitute financial, investment, legal or tax advice.</p>
+  <p>GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms.html">Terms of Use</a> &middot; <a href="/privacy.html">Privacy Policy</a></p>
+</div></footer>
+
+<script>
+/* ── CONFIG ────────────────────────────────────────────────────────────
+   One Supabase row: table fund_feed, id = 1 (data jsonb, updated_at).
+   data = { nav, as_of, inception, history: [["2026-11-25", 100.0], ...] }
+   Use the PUBLIC anon key only (read-only policy). */
+const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",table:"fund_feed",pollMs:10000,staleMin:10};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=v=>(v>=0?"+":"")+v.toFixed(2)+"%";
+const cls=v=>v>=0?"up":"dn";
+const fmtD=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"});
+const isDemo=new URLSearchParams(location.search).has("demo");
+let last=null,S=[],view=null;
+
+/* ── DATA ──────────────────────────────────────────────────────────── */
+function demoData(){
+  let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  const h=[];let n=100;const d=new Date("2026-01-01"),end=new Date();end.setDate(end.getDate()-1);
+  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;n*=1+(r()-.46)*.009;h.push([d.toISOString().slice(0,10),+n.toFixed(2)]);}
+  return{updated_at:new Date().toISOString(),nav:+(n*(1+(r()-.5)*.003)).toFixed(2),history:h };
+}
+async function load(){
+  if(isDemo)return demoData();
+  if(/YOUR-PROJECT/.test(CFG.url)){console.info("balanced-fund: set CFG.url / CFG.key; add ?demo=1 to preview the layout");throw new Error("not configured");}
+  const r=await fetch(`${CFG.url}/rest/v1/${CFG.table}?id=eq.1&select=data,updated_at`,{cache:"no-store",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key}});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const row=(await r.json())[0];if(!row||!row.data)throw new Error("empty");
+  return{...row.data,updated_at:row.updated_at};
+}
+
+/* ── RENDER ────────────────────────────────────────────────────────── */
+function setChip(st,t){$("chip").className="chip "+st;$("chipt").textContent=t}
+function empty(msg){$("body").innerHTML=`<div class="empty">${msg}</div>`;$("nav").textContent="–";$("day").textContent=""}
+
+function render(d){
+  const h=(d.history||[]).filter(p=>Array.isArray(p)&&p.length===2);
+  const nav=Number(d.nav);
+  if(!isFinite(nav))return empty("Fund data is not available right now.");
+  const ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
+  S=h.slice();
+  if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,nav];else S.push([ud,nav]);
+  const prev=S.length>1?S[S.length-2][1]:100,day=(nav/prev-1)*100;
+  $("nav").textContent=nav.toFixed(2);
+  $("day").className=cls(day);$("day").textContent=(day>=0?"▲ ":"▼ ")+pct(day)+" today";
+
+  const rows=S.map(([d,n],i)=>[d,n,(n/(i?S[i-1][1]:100)-1)*100]).reverse();
+  $("body").innerHTML=`<section><h2>NAV performance</h2><div class="chartbox"><div id="tip"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="NAV chart"></svg></div></section>
+  <section><h2>Daily returns</h2><div class="scroll tall"><table><tr><th>Date</th><th>NAV</th><th>Daily return</th></tr>${rows.map(([d,n,r])=>`<tr><td>${fmtD(d)}</td><td>${n.toFixed(2)}</td><td class="${cls(r)}">${pct(r)}</td></tr>`).join("")}</table></div></section>`;
+  chart();
+}
+
+function chart(){
+  const n=S.length;let a=S;
+  const W=800,H=280,v=a.map(p=>p[1]);let lo=Math.min(...v),hi=Math.max(...v);
+  if(hi-lo<.5){lo-=.25;hi+=.25}const pd=(hi-lo)*.12;lo-=pd;hi+=pd;
+  const X=i=>a.length<2?W/2:i/(a.length-1)*W,Y=x=>H-10-(x-lo)/(hi-lo)*(H-20);
+  const line=a.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+  let g="";for(let i=0;i<4;i++){const val=lo+(hi-lo)*i/3,y=Y(val);g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="4" y="${y-5}" fill="rgba(255,255,255,.4)" font-size="11">${val.toFixed(1)}</text>`;}
+  $("ch").innerHTML=`<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a96a" stop-opacity=".28"/><stop offset="1" stop-color="#c9a96a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${line}L${W},${H}L0,${H}Z" fill="url(#gd)"/><path d="${line}" fill="none" stroke="#c9a96a" stroke-width="2" vector-effect="non-scaling-stroke"/><circle id="dot" r="4.5" fill="#c9a96a" stroke="#0a0a0a" stroke-width="2" style="display:none"/>`;
+  view={a,X,Y,W};tip(a.length-1);
+  const svg=$("ch");
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.round((e.clientX-r.left)/r.width*(a.length-1));tip(Math.max(0,Math.min(a.length-1,i)))};
+  svg.onpointerleave=()=>tip(a.length-1);
+}
+function tip(i){
+  const{a,X,Y}=view,p=a[i],dot=$("dot");
+  dot.style.display="";dot.setAttribute("cx",X(i));dot.setAttribute("cy",Y(p[1]));
+  $("tip").textContent=fmtD(p[0])+"  ·  NAV "+p[1].toFixed(2);
+}
+
+/* ── LOOP ──────────────────────────────────────────────────────────── */
+function status(d,ok){
+  if(!d)return setChip("off","Offline");
+  const age=(Date.now()-new Date(d.updated_at))/6e4;
+  $("upd").textContent="Last updated "+new Date(d.updated_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"medium",timeStyle:"short"})+" (SAST)"+(ok?"":" · connection lost, showing last update");
+  if(isDemo)setChip("warn","Demo");
+  else if(!ok)setChip("off","Offline");
+  else if(age>CFG.staleMin)setChip("warn","Delayed");
+  else setChip("live","Live");
+}
+async function tick(){
+  try{last=await load();render(last);status(last,true);}
+  catch(e){
+    if(last)status(last,false);
+    else{setChip("off","Offline");empty("Live fund data is not available right now. Please check back shortly.");}
+  }
+}
+if(isDemo)$("demo").style.display="block";
+tick();if(!isDemo)setInterval(tick,CFG.pollMs);
+</script>
+</body>
+</html>
