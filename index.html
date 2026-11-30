@@ -510,6 +510,12 @@ h1,h2,h3,p,li,a{overflow-wrap:anywhere}
   .modal-overlay{padding:12px}
   .modal-box{width:100%;max-height:92vh;overflow-y:auto}
 }
+/* mobile: right-align hero copy and button */
+@media (max-width:768px){
+  .hero__copy{text-align:right !important;align-items:flex-end !important;margin-left:auto !important;margin-right:0 !important;left:auto !important}
+  .hero__headline,.hero__sub{text-align:right !important;margin-left:auto !important}
+  .hero__copy .btn-findout{margin-left:auto !important;margin-right:0 !important;align-self:flex-end !important}
+}
 /* very small phones: iPhone SE, Galaxy Z Fold 6 (folded) */
 @media (max-width:380px){
   .hero__headline{font-size:1.65rem;line-height:1.2}
