@@ -582,13 +582,6 @@
     .fd__meta{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:30px;font-size:0.78rem;font-weight:300;color:rgba(255,255,255,0.55);}
     .fd__meta b{display:block;font-weight:400;color:#fff;font-size:0.95rem;margin-top:4px;}
     .fd__live{border:1px solid rgba(255,255,255,0.12);padding:26px 28px 18px;}
-    .fd__status{display:flex;align-items:center;gap:8px;font-size:0.72rem;font-weight:300;color:rgba(255,255,255,0.55);margin-bottom:18px;}
-    .fd__status i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.4);}
-    .fd__status.is-live i{background:#3ecf8e;animation:fd-pulse 1.8s ease-in-out infinite;}
-    .fd__status.is-warn i{background:#f5b942;}
-    .fd__status.is-off i{background:#ff6b6b;}
-    @keyframes fd-pulse{50%{opacity:.3}}
-    @media (prefers-reduced-motion:reduce){.fd__status.is-live i{animation:none}}
     .fd__navrow{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
     .fd__nav{font-size:clamp(2.6rem,6vw,3.8rem);font-weight:200;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
     .fd__day{font-size:0.95rem;font-weight:400;}
@@ -612,11 +605,10 @@
         <div>Inception<b>25 November 2026</b></div>
         <div>Returns shown<b>Cumulative and daily</b></div>
       </div>
-      <a href="balanced-fund.html" class="btn-findout"><span>Track Investment</span></a>
+      <a href="balanced-fund.html" class="btn-findout"><span>Track investment performance</span></a>
     </div>
 
     <div class="fd__live" aria-live="polite">
-      <div class="fd__status" id="fd-status"><i></i><span id="fd-status-t">Connecting</span></div>
       <div class="fd__navrow">
         <div class="fd__nav" id="fd-nav">&ndash;</div>
         <div class="fd__day" id="fd-day"></div>
@@ -643,7 +635,7 @@
     function pct(v){return(v>=0?"+":"")+num(v)+"%"}
 
     function fmtD(d){return new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"})}
-    function setStatus(cls,t){$("fd-status").className="fd__status "+cls;$("fd-status-t").textContent=t}
+    function setStatus(){}
 
     function spark(S){
       var a=S.slice(-30),svg=$("fd-spark");
