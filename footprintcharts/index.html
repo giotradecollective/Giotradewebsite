@@ -27,7 +27,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-sys
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(38,166,154,.6)}100%{box-shadow:0 0 0 8px rgba(38,166,154,0)}}
 .btn{border:0;background:var(--pn);color:var(--tx);height:30px;min-width:30px;padding:0 9px;border-radius:5px;font:600 .8rem system-ui;cursor:pointer}
 .btn:hover{background:var(--ln)}
-#wrap{position:relative;height:calc(100vh - 48px);min-height:520px;background:var(--bg)}
+#wrap{position:relative;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:420px;background:var(--bg)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #leg{position:absolute;left:92px;top:8px;font:12px/1.5 -apple-system,"Trebuchet MS",sans-serif;pointer-events:none;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
 #leg b{font-size:14px;color:#fff;font-weight:600}
@@ -36,7 +36,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 .up{color:var(--up)}.dn{color:var(--dn)}
 footer{border-top:1px solid var(--ln);padding:18px 16px 40px;color:#6b6e7a;font-size:.72rem;line-height:1.7}
 footer p{margin:0 0 8px;max-width:960px}footer a{color:#8a8d99}
-@media(max-width:700px){.hide{display:none}#leg{left:8px;top:6px}}
+@media(max-width:700px){.hide,.brand,.sep,.sp,#zo,#zi{display:none}.tb{gap:6px;padding:0 8px}.tfs{flex:1;min-width:0}.pill{max-width:118px;overflow:hidden;padding:5px 8px}.btn{min-width:28px;padding:0 8px}#leg{left:8px;top:6px;font-size:11px;gap:8px}#leg b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -46,17 +46,17 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#8a8d99}
   <div class="sp"></div>
   <div class="pill" id="st"><i></i><span id="stt">Connecting</span></div>
   <button class="btn" id="zo" title="Zoom out">&minus;</button><button class="btn" id="zi" title="Zoom in">+</button>
-  <button class="btn hide" id="fit" title="Fit &amp; jump to latest">Fit</button><button class="btn hide" id="fs" title="Fullscreen">&#x26F6;</button>
+  <button class="btn" id="fit" title="Jump to the latest bar">Latest</button><button class="btn hide" id="fs" title="Fullscreen">&#x26F6;</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div>
 <footer>
-  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Drag to pan, scroll or use +/&minus; to zoom. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, and tap a bar for details. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
   <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </footer>
 <script>
 const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",pollMs:1000,staleSec:15};
 const T={bg:"#131722",grid:"#1e222d",ax:"#2a2e39",tx:"#d1d4dc",mu:"#787b86",up:"#26a69a",dn:"#ef5350",bu:"#5b9cf6",se:"#ff6b6b",poc:"#f5b942"};
-const L=76,R=72,AXH=26,ROWH=20,TH=6*ROWH,TBL=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],IMB=3,IMBMIN=2;
+let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH=6*ROWH,IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
 const f0=v=>Math.round(v).toLocaleString("en-US");
@@ -66,7 +66,7 @@ const mix=(a,b,t)=>`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(",")})`;
 const HD={apikey:CFG.key,Authorization:"Bearer "+CFG.key},TFM={M1:1,M2:2,M3:3,M4:4,M5:5,M6:6,M10:10,M12:12,M15:15,M20:20,M30:30,H1:60,H2:120,H3:180,H4:240,H6:360,H8:480,H12:720,D1:1440};
 async function loadIds(){
   const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=like.live_*&select=id`,{cache:"no-store",headers:HD});
-  if(!r.ok)return;ids=(await r.json()).map(x=>x.id.slice(5)).sort((a,b)=>(TFM[a]||0)-(TFM[b]||0));
+  if(!r.ok)return;ids=(await r.json()).map(x=>x.id.slice(5)).filter(x=>!x.endsWith("_b")).sort((a,b)=>(TFM[a]||0)-(TFM[b]||0));
   if(!ids.includes(TF))TF=ids.includes("M30")?"M30":ids[0]||"";
   $("tfs").innerHTML=ids.map(t=>`<button class="tfb${t===TF?" on":""}" data-t="${t}">${t}</button>`).join("");
 }
@@ -75,11 +75,17 @@ $("tfs").addEventListener("click",e=>{const t=e.target.dataset&&e.target.dataset
   [...$("tfs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===TF));$("msg").style.display="flex";$("msg").textContent="Loading "+t+"…";tick()});
 async function load(){
   if(!TF)throw 0;
-  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=eq.live_${TF}&select=data,updated_at`,{cache:"no-store",headers:HD});
-  if(!r.ok)throw 0;const row=(await r.json())[0];if(!row||!row.data||!row.data.bars||!row.data.bars.length)throw 0;
-  return{d:row.data,u:new Date(row.updated_at).getTime()};
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=in.(live_${TF},live_${TF}_b)&select=id,data,updated_at`,{cache:"no-store",headers:HD});
+  if(!r.ok)throw 0;const rows=await r.json();
+  const h=rows.find(x=>x.id==="live_"+TF),l=rows.find(x=>x.id==="live_"+TF+"_b"),base=h||l;
+  if(!base||!base.data||!base.data.bars||!base.data.bars.length)throw 0;
+  const d={...base.data,bars:base.data.bars.slice()};
+  if(h&&l&&l.data&&l.data.bars&&l.data.bars.length&&l.data.rs===d.rs){const nb=l.data.bars[0],last=d.bars[d.bars.length-1];
+    if(nb.t===last.t)d.bars[d.bars.length-1]=nb;else if(nb.t>last.t)d.bars.push(nb)}
+  return{d,u:Math.max(...rows.map(x=>new Date(x.updated_at).getTime()))};
 }
-function size(){const w=$("wrap");dpr=window.devicePixelRatio||1;W=w.clientWidth;H=w.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
+const defCol=()=>Math.max(90,Math.min(150,Math.floor((W-L-R)/(W<640?3:9))));
+function size(){const w=$("wrap");dpr=window.devicePixelRatio||1;W=w.clientWidth;H=w.clientHeight;L=W<640?54:76;R=W<640?58:72;TBL=W<640?TBL_S:TBL_L;cv.width=W*dpr;cv.height=H*dpr;draw()}
 function clamp(){const n=D.bars.length,Wp=W-L-R;shift=Math.max(-colW*2,Math.min(shift,Math.max(0,n*colW-Wp)))}
 function zoom(f,ax){
   if(!D)return;const n=D.bars.length,Wp=W-L-R,x0=L+Wp-n*colW+shift,p=(ax-x0)/colW;
@@ -141,6 +147,7 @@ function draw(){
   const lb=B[n-1],ly=Math.round(Y(lb.c))+.5,lc=lb.c>=lb.o?T.up:T.dn;
   ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(L,ly);ctx.lineTo(L+Wp,ly);ctx.stroke();ctx.setLineDash([]);
   ctx.restore();
+  {const tot=n*colW,mxs=tot-Wp;if(mxs>0){const bw=Math.max(30,Wp*Wp/tot),bx=L+(Wp-bw)*(1-Math.max(0,Math.min(1,shift/mxs)));ctx.fillStyle='rgba(120,123,134,.4)';ctx.fillRect(bx,mainH-7,bw,3)}}
   if(ly>0&&ly<mainH){ctx.fillStyle=lc;ctx.fillRect(L+Wp,ly-10,R,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillText(lb.c.toFixed(D.digits),L+Wp+8,ly);ctx.font="11px -apple-system,'Trebuchet MS',sans-serif"}
 
   /* time axis */
@@ -181,15 +188,26 @@ function legend(i){
   $("leg").firstChild.textContent=D.sym;
 }
 
-/* interaction */
+/* interaction: mouse, touch drag with momentum, pinch zoom, wheel */
+const P=new Map();let vel=0,lastX=0,lastT=0,raf=0,moved=0,pinch=0;
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,s:shift};cv.style.cursor="grabbing"});
-cv.addEventListener("pointermove",e=>{mouse=pos(e);if(drag)shift=drag.s+(e.clientX-drag.x);draw()});
-cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor="crosshair"});
-cv.addEventListener("pointerleave",()=>{if(!drag){mouse=null;draw()}});
-cv.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,pos(e).x)},{passive:false});
+const pd=()=>{const q=[...P.values()];return[Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),(q[0].x+q[1].x)/2]};
+function fling(){cancelAnimationFrame(raf);const go=()=>{if(Math.abs(vel)<.02)return;const s=shift;shift+=vel*16;vel*=.94;draw();if(shift!==s)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+cv.addEventListener("pointerdown",e=>{cancelAnimationFrame(raf);vel=0;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));
+  if(P.size===1){drag={x:e.clientX,s:shift};moved=0;lastX=e.clientX;lastT=e.timeStamp}else if(P.size===2){drag=null;pinch=pd()[0]}
+  cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",e=>{const p=pos(e);if(P.has(e.pointerId))P.set(e.pointerId,p);if(e.pointerType==="mouse")mouse=p;
+  if(P.size===2){const[d,m]=pd();if(pinch)zoom(d/pinch,m);pinch=d;return}
+  if(drag){const dx=e.clientX-drag.x;moved=Math.max(moved,Math.abs(dx));shift=drag.s+dx;const dt=e.timeStamp-lastT;if(dt>0)vel=.7*vel+.3*((e.clientX-lastX)/dt);lastX=e.clientX;lastT=e.timeStamp}
+  draw()});
+const up=e=>{const touch=e.pointerType!=="mouse";P.delete(e.pointerId);if(P.size<2)pinch=0;
+  if(P.size===0){if(touch){if(moved<6&&e.type==="pointerup"){mouse=pos(e);vel=0}else{mouse=null;if(Math.abs(vel)>.15)fling()}}
+    drag=null;cv.style.cursor="crosshair";draw()}else drag=null};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!drag){mouse=null;draw()}});
+cv.addEventListener("wheel",e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){shift-=(e.deltaX||e.deltaY);draw()}else zoom(e.deltaY<0?1.12:1/1.12,pos(e).x)},{passive:false});
 $("zi").onclick=()=>zoom(1.2,W-R-L/2);$("zo").onclick=()=>zoom(1/1.2,W-R-L/2);
-$("fit").onclick=()=>{if(!D)return;colW=Math.max(56,Math.min(320,Math.floor((W-L-R)/D.bars.length)));shift=0;draw()};
+$("fit").onclick=()=>{if(!D)return;colW=defCol();shift=0;draw()};
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 new ResizeObserver(size).observe($("wrap"));
 
@@ -201,7 +219,7 @@ function status(){
 async function tick(){
   try{const r=await load();upd=r.u;D=r.d;
     if(r.u!==lastKey){lastKey=r.u;$("msg").style.display="none";$("sym").textContent=D.sym;
-      if(!tick.f){tick.f=1;colW=Math.max(56,Math.min(320,Math.floor((W-L-R)/D.bars.length)))}draw()}
+      if(!tick.f){tick.f=1;colW=defCol();shift=0}draw()}
   }catch(e){if(!D)$("msg").textContent="Live data is not available right now. Please check back shortly."}
   status();
 }
