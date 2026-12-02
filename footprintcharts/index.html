@@ -58,7 +58,7 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
 </div>
 <div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div>
 <footer>
-  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, and tap a bar for details. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Tap a bar for details. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
   <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </footer>
 <script>
@@ -68,6 +68,7 @@ T.bc="46,160,67";T.sc="200,50,50";
 const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return ok.includes(v)?v:d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let VIEW=ls("fp_view","fp",["fp","bub"]),BM=ls("fp_bm","depth",["basic","depth","wicks"]),SZ=ls("fp_sz","delta",["delta","vol"]);
 const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
+let vm=false,vz=1,vo=0;
 let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH=6*ROWH,IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
@@ -138,14 +139,15 @@ function draw(){
   if(a>z)a=z=Math.max(0,Math.min(n-1,a));
   let hi=-1e18,lo=1e18,mxc=1;
   for(let i=a;i<=z;i++){hi=Math.max(hi,B[i].h);lo=Math.min(lo,B[i].l);B[i].r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1])})}
-  const minR=Math.floor(lo/rs+1e-9),maxR=Math.floor(hi/rs+1e-9),pLo=(minR-3)*rs,pHi=(maxR+4)*rs;
+  const minR=Math.floor(lo/rs+1e-9),maxR=Math.floor(hi/rs+1e-9);let pLo=(minR-3)*rs,pHi=(maxR+4)*rs;
+  if(vm){const c=(pLo+pHi)/2+vo,h=(pHi-pLo)/2/vz;pLo=c-h;pHi=c+h}
   const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo),showNum=VIEW==="fp"&&rowPx>=11&&colW>=88;
   S={x0,Wp,mainH,pHi,pLo,n};
   ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textBaseline="middle";
 
   /* right price axis (grid lines removed) */
   const step=Math.max(1,Math.ceil(26/rowPx));
-  for(let i=Math.ceil(minR/step)*step-step;i<=maxR+3;i+=step){const y=Math.round(Y(i*rs))+.5;if(y<0||y>mainH)continue;
+  for(let i=Math.ceil(pLo/rs/step)*step;i<=pHi/rs;i+=step){const y=Math.round(Y(i*rs))+.5;if(y<0||y>mainH)continue;
     ctx.fillStyle=T.mu;ctx.textAlign="left";ctx.fillText((i*rs).toFixed(D.digits),L+Wp+8,y)}
   ctx.fillStyle=T.ax;ctx.fillRect(L+Wp,0,1,mainH);
 
@@ -227,20 +229,25 @@ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.c
 const pd=()=>{const q=[...P.values()];return[Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),(q[0].x+q[1].x)/2]};
 function fling(){cancelAnimationFrame(raf);const go=()=>{if(Math.abs(vel)<.02)return;const s=shift;shift+=vel*16;vel*=.94;draw();if(shift!==s)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
 cv.addEventListener("pointerdown",e=>{cancelAnimationFrame(raf);vel=0;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));
-  if(P.size===1){drag={x:e.clientX,s:shift};moved=0;lastX=e.clientX;lastT=e.timeStamp}else if(P.size===2){drag=null;pinch=pd()[0]}
+  if(P.size===1){drag={x:e.clientX,y:e.clientY,s:shift,vo:vo,vz:vz,axis:pos(e).x>W-R};moved=0;lastX=e.clientX;lastT=e.timeStamp}else if(P.size===2){drag=null;pinch=pd()[0]}
   cv.style.cursor="grabbing"});
 cv.addEventListener("pointermove",e=>{const p=pos(e);if(P.has(e.pointerId))P.set(e.pointerId,p);if(e.pointerType==="mouse")mouse=p;
   if(P.size===2){const[d,m]=pd();if(pinch)zoom(d/pinch,m);pinch=d;return}
-  if(drag){const dx=e.clientX-drag.x;moved=Math.max(moved,Math.abs(dx));shift=drag.s+dx;const dt=e.timeStamp-lastT;if(dt>0)vel=.7*vel+.3*((e.clientX-lastX)/dt);lastX=e.clientX;lastT=e.timeStamp}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(drag.axis){moved=Math.max(moved,Math.abs(dy));vm=true;vz=Math.max(.05,Math.min(60,drag.vz*Math.exp(dy*.006)))}
+    else{moved=Math.max(moved,Math.abs(dx),vm?Math.abs(dy):0);shift=drag.s+dx;if(vm&&S)vo=drag.vo+dy*(S.pHi-S.pLo)/S.mainH;
+      const dt=e.timeStamp-lastT;if(dt>0)vel=.7*vel+.3*((e.clientX-lastX)/dt);lastX=e.clientX;lastT=e.timeStamp}}
+  else cv.style.cursor=(e.pointerType==="mouse"&&p.x>W-R)?"ns-resize":"crosshair";
   draw()});
 const up=e=>{const touch=e.pointerType!=="mouse";P.delete(e.pointerId);if(P.size<2)pinch=0;
   if(P.size===0){if(touch){if(moved<6&&e.type==="pointerup"){mouse=pos(e);vel=0}else{mouse=null;if(Math.abs(vel)>.15)fling()}}
     drag=null;cv.style.cursor="crosshair";draw()}else drag=null};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!drag){mouse=null;draw()}});
-cv.addEventListener("wheel",e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){shift-=(e.deltaX||e.deltaY);draw()}else zoom(e.deltaY<0?1.12:1/1.12,pos(e).x)},{passive:false});
+cv.addEventListener("wheel",e=>{e.preventDefault();if(pos(e).x>W-R){vm=true;vz=Math.max(.05,Math.min(60,vz*(e.deltaY<0?1.1:1/1.1)));draw();return}if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){shift-=(e.deltaX||e.deltaY);draw()}else zoom(e.deltaY<0?1.12:1/1.12,pos(e).x)},{passive:false});
 $("zi").onclick=()=>zoom(1.2,W-R-L/2);$("zo").onclick=()=>zoom(1/1.2,W-R-L/2);
-$("fit").onclick=()=>{if(!D)return;colW=defCol();shift=0;draw()};
+$("fit").onclick=()=>{if(!D)return;colW=defCol();shift=0;vm=false;vz=1;vo=0;draw()};
+cv.addEventListener("dblclick",e=>{if(pos(e).x>W-R){vm=false;vz=1;vo=0;draw()}});
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 function ui(){
   document.querySelectorAll("#vw button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
