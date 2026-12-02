@@ -18,6 +18,9 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-sys
 .chip{font-weight:600;color:var(--tx);padding:5px 9px;border-radius:5px;background:var(--pn);white-space:nowrap}
 .chip.m{color:var(--mu);font-weight:500}
 .sp{flex:1}
+.tfs{display:flex;gap:2px;overflow-x:auto}
+.tfb{border:0;background:transparent;color:var(--mu);font:600 .8rem system-ui;padding:6px 9px;border-radius:5px;cursor:pointer}
+.tfb:hover{background:var(--pn);color:var(--tx)}.tfb.on{background:var(--pn);color:#2962ff}
 .pill{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.75rem;padding:5px 10px;border-radius:14px;background:var(--pn);color:var(--mu);white-space:nowrap}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--dn)}
 .pill.live{color:var(--up)}.pill.live i{background:var(--up);animation:p 1.6s infinite}
@@ -39,7 +42,7 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#8a8d99}
 <body>
 <div class="tb">
   <a class="brand" href="/">GIOTRADE <span>GROUP</span></a><div class="sep hide"></div>
-  <div class="chip" id="sym">&ndash;</div><div class="chip m" id="tf">&ndash;</div><div class="chip m hide">Footprint</div>
+  <div class="chip" id="sym">&ndash;</div><div class="tfs" id="tfs"></div><div class="chip m hide">Footprint</div>
   <div class="sp"></div>
   <div class="pill" id="st"><i></i><span id="stt">Connecting</span></div>
   <button class="btn" id="zo" title="Zoom out">&minus;</button><button class="btn" id="zi" title="Zoom in">+</button>
@@ -55,13 +58,24 @@ const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1N
 const T={bg:"#131722",grid:"#1e222d",ax:"#2a2e39",tx:"#d1d4dc",mu:"#787b86",up:"#26a69a",dn:"#ef5350",bu:"#5b9cf6",se:"#ff6b6b",poc:"#f5b942"};
 const L=76,R=72,AXH=26,ROWH=20,TH=6*ROWH,TBL=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],IMB=3,IMBMIN=2;
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
-let D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
+let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
 const f0=v=>Math.round(v).toLocaleString("en-US");
 const fmtT=(s,full)=>{const d=new Date(s*1000).toISOString();return full?d.slice(5,10).replace("-","/")+" "+d.slice(11,16):d.slice(11,16)};
 const mix=(a,b,t)=>`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(",")})`;
 
+const HD={apikey:CFG.key,Authorization:"Bearer "+CFG.key},TFM={M1:1,M2:2,M3:3,M4:4,M5:5,M6:6,M10:10,M12:12,M15:15,M20:20,M30:30,H1:60,H2:120,H3:180,H4:240,H6:360,H8:480,H12:720,D1:1440};
+async function loadIds(){
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=like.live_*&select=id`,{cache:"no-store",headers:HD});
+  if(!r.ok)return;ids=(await r.json()).map(x=>x.id.slice(5)).sort((a,b)=>(TFM[a]||0)-(TFM[b]||0));
+  if(!ids.includes(TF))TF=ids.includes("M30")?"M30":ids[0]||"";
+  $("tfs").innerHTML=ids.map(t=>`<button class="tfb${t===TF?" on":""}" data-t="${t}">${t}</button>`).join("");
+}
+$("tfs").addEventListener("click",e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t||t===TF)return;
+  TF=t;try{localStorage.setItem("fp_tf",t)}catch(x){}D=null;lastKey="";tick.f=0;shift=0;
+  [...$("tfs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===TF));$("msg").style.display="flex";$("msg").textContent="Loading "+t+"…";tick()});
 async function load(){
-  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=eq.live&select=data,updated_at`,{cache:"no-store",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key}});
+  if(!TF)throw 0;
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=eq.live_${TF}&select=data,updated_at`,{cache:"no-store",headers:HD});
   if(!r.ok)throw 0;const row=(await r.json())[0];if(!row||!row.data||!row.data.bars||!row.data.bars.length)throw 0;
   return{d:row.data,u:new Date(row.updated_at).getTime()};
 }
@@ -186,12 +200,12 @@ function status(){
 }
 async function tick(){
   try{const r=await load();upd=r.u;D=r.d;
-    if(r.u!==lastKey){lastKey=r.u;$("msg").style.display="none";$("sym").textContent=D.sym;$("tf").textContent=D.tf;
+    if(r.u!==lastKey){lastKey=r.u;$("msg").style.display="none";$("sym").textContent=D.sym;
       if(!tick.f){tick.f=1;colW=Math.max(56,Math.min(320,Math.floor((W-L-R)/D.bars.length)))}draw()}
   }catch(e){if(!D)$("msg").textContent="Live data is not available right now. Please check back shortly."}
   status();
 }
-size();setInterval(status,1000);tick();setInterval(tick,CFG.pollMs);
+size();setInterval(status,1000);loadIds().catch(()=>{}).then(tick);setInterval(loadIds,10000);setInterval(tick,CFG.pollMs);
 </script>
 </body>
 </html>
