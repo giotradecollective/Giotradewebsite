@@ -27,7 +27,11 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-sys
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 .btn{border:0;background:var(--pn);color:var(--tx);height:30px;min-width:30px;padding:0 9px;border-radius:5px;font:600 .8rem system-ui;cursor:pointer}
 .btn:hover{background:var(--ln)}
-#wrap{position:relative;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:420px;background:var(--bg)}
+.tb2{height:36px;display:flex;align-items:center;gap:14px;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--bg);overflow-x:auto;scrollbar-width:none}.tb2::-webkit-scrollbar{display:none}
+.seg{display:flex;gap:2px;background:var(--pn);padding:2px;border-radius:6px;flex-shrink:0}.seg .tfb{white-space:nowrap}
+#bo{display:none;align-items:center;gap:10px;flex-shrink:0}
+#sz{white-space:nowrap;height:28px}
+#wrap{position:relative;height:calc(100vh - 84px);height:calc(100dvh - 84px);min-height:420px;background:var(--bg)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #leg{position:absolute;left:92px;top:8px;font:12px/1.5 -apple-system,"Trebuchet MS",sans-serif;pointer-events:none;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
 #leg b{font-size:14px;color:#fff;font-weight:600}
@@ -42,20 +46,28 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
 <body>
 <div class="tb">
   <a class="brand" href="/">GIOTRADE <span>GROUP</span></a><div class="sep hide"></div>
-  <div class="chip" id="sym">&ndash;</div><div class="tfs" id="tfs"></div><div class="chip m hide">Footprint</div>
+  <div class="chip" id="sym">&ndash;</div><div class="tfs" id="tfs"></div>
   <div class="sp"></div>
   <div class="pill" id="st"><i></i><span id="stt">Connecting</span></div>
   <button class="btn" id="zo" title="Zoom out">&minus;</button><button class="btn" id="zi" title="Zoom in">+</button>
   <button class="btn" id="fit" title="Jump to the latest bar">Latest</button><button class="btn hide" id="fs" title="Fullscreen">&#x26F6;</button>
 </div>
+<div class="tb2">
+  <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="bub">Bubbles</button></div>
+  <div id="bo"><div class="seg" id="bm"><button class="tfb" data-m="basic">Basic</button><button class="tfb" data-m="depth">In-Depth</button><button class="tfb" data-m="wicks">Wicks</button></div><button class="btn" id="sz" title="Size bubbles by delta or by volume"></button></div>
+</div>
 <div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div>
 <footer>
-  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, and tap a bar for details. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, and tap a bar for details. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
   <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </footer>
 <script>
 const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",pollMs:1000,staleSec:15};
 const T={bg:"#000000",grid:"#161616",ax:"#262626",tx:"#9a9a9a",mu:"#8c8c8c",up:"#ffffff",dn:"#8c8c8c",bu:"#ffffff",se:"#ffffff",poc:"#ffffff"};
+T.bc="46,160,67";T.sc="200,50,50";
+const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return ok.includes(v)?v:d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let VIEW=ls("fp_view","fp",["fp","bub"]),BM=ls("fp_bm","depth",["basic","depth","wicks"]),SZ=ls("fp_sz","delta",["delta","vol"]);
+const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
 let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH=6*ROWH,IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
@@ -92,6 +104,31 @@ function zoom(f,ax){
   colW=Math.max(56,Math.min(320,colW*f));shift=ax-(L+Wp-n*colW)-p*colW;draw();
 }
 
+function drawBubbles(B,a,z,rs,Y,x0){
+  const lst=[];let ref=0;
+  for(let i=a;i<=z;i++){
+    const b=B[i];
+    if(BM==="basic"){const m=Math.abs(b.d);if(m>0){lst.push({i,p:b.c,d:b.d,m});ref=Math.max(ref,m)}continue}
+    const bt=Math.max(b.o,b.c),bb=Math.min(b.o,b.c),c=[];
+    b.r.forEach((q,j)=>{
+      const m=SZ==="vol"?q[0]+q[1]:Math.abs(q[1]-q[0]);if(m<=0)return;
+      const cen=(b.lo+j+.5)*rs;if(BM==="wicks"&&cen<=bt&&cen>=bb)return;
+      c.push({i,p:Math.max(b.l,Math.min(b.h,cen)),d:q[1]-q[0],m})});
+    c.sort((x,y)=>y.m-x.m);c.slice(0,BUB.n).forEach(o=>{lst.push(o);ref=Math.max(ref,o.m)});
+  }
+  if(!lst.length||ref<=0)return;
+  lst.sort((x,y)=>y.m-x.m);
+  const rMax=Math.min(BUB.rMax,colW*.5);
+  for(const o of lst){
+    if(o.m<ref*BUB.minShow)break;
+    const major=BM==="basic"||o.m>=ref*BUB.major,col=o.d>=0?T.bc:T.sc;
+    const r=Math.round(BUB.rMin+(rMax-BUB.rMin)*Math.sqrt(o.m/ref)),x=x0+o.i*colW+colW/2,y=Y(o.p);
+    ctx.beginPath();ctx.arc(x,y,r,0,6.2832);
+    ctx.fillStyle=`rgba(${col},${major?.67:.43})`;ctx.fill();
+    ctx.strokeStyle=`rgba(${col},${major?1:.59})`;ctx.lineWidth=1;ctx.stroke();
+  }
+}
+
 function draw(){
   if(!D||!W)return;
   const B=D.bars,n=B.length,rs=D.rs,Wp=W-L-R,mainH=H-AXH-TH-1;
@@ -102,18 +139,14 @@ function draw(){
   let hi=-1e18,lo=1e18,mxc=1;
   for(let i=a;i<=z;i++){hi=Math.max(hi,B[i].h);lo=Math.min(lo,B[i].l);B[i].r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1])})}
   const minR=Math.floor(lo/rs+1e-9),maxR=Math.floor(hi/rs+1e-9),pLo=(minR-3)*rs,pHi=(maxR+4)*rs;
-  const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo),showNum=rowPx>=11&&colW>=88;
+  const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo),showNum=VIEW==="fp"&&rowPx>=11&&colW>=88;
   S={x0,Wp,mainH,pHi,pLo,n};
   ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textBaseline="middle";
 
-  /* watermark */
-  ctx.fillStyle="rgba(255,255,255,.05)";ctx.font="700 52px -apple-system,'Trebuchet MS',sans-serif";ctx.textAlign="center";
-  ctx.fillText(D.sym,L+Wp/2,mainH/2);ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";
-
-  /* grid + right price axis */
+  /* right price axis (grid lines removed) */
   const step=Math.max(1,Math.ceil(26/rowPx));
   for(let i=Math.ceil(minR/step)*step-step;i<=maxR+3;i+=step){const y=Math.round(Y(i*rs))+.5;if(y<0||y>mainH)continue;
-    ctx.fillStyle=T.grid;ctx.fillRect(L,y-.5,Wp,1);ctx.fillStyle=T.mu;ctx.textAlign="left";ctx.fillText((i*rs).toFixed(D.digits),L+Wp+8,y)}
+    ctx.fillStyle=T.mu;ctx.textAlign="left";ctx.fillText((i*rs).toFixed(D.digits),L+Wp+8,y)}
   ctx.fillStyle=T.ax;ctx.fillRect(L+Wp,0,1,mainH);
 
   /* cumulative delta */
@@ -123,7 +156,6 @@ function draw(){
   ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
   for(let i=a;i<=z;i++){
     const b=B[i],cl=x0+i*colW,cx=cl+colW/2,r=b.r,cnt=r.length,lw=b.lo;
-    ctx.fillStyle=T.grid;ctx.fillRect(Math.round(cl),0,1,mainH);
     let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});
     if(showNum){
       r.forEach((c,j)=>{const yt=Y((lw+j+1)*rs),yb=Y((lw+j)*rs),h=yb-yt-1;
@@ -133,16 +165,17 @@ function draw(){
     }
     const col="#fff",up=b.c>=b.o,yO=Y(b.o),yC=Y(b.c);
     ctx.fillStyle=col;ctx.fillRect(Math.round(cx),Y(b.h),1,Y(b.l)-Y(b.h)+1);
-    const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up)ctx.fillRect(Math.round(cx)-3,by,7,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cx)-3,by,7,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cx)-2.5,by+.5,6,Math.max(0,bh-1))}
+    const hw=VIEW==="fp"?3:Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up)ctx.fillRect(Math.round(cx)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cx)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cx)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
     if(showNum)r.forEach((c,j)=>{
       const yc=(Y((lw+j+1)*rs)+Y((lw+j)*rs))/2,bI=j>0&&c[1]>=IMBMIN&&c[1]>=IMB*r[j-1][0],sI=j<cnt-1&&c[0]>=IMBMIN&&c[0]>=IMB*r[j+1][1];
       if(c[0]>0){ctx.font=(sI?"700 ":"")+"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=sI?T.se:T.tx;ctx.textAlign="right";ctx.fillText(f0(c[0]),cx-8,yc)}
       if(c[1]>0){ctx.font=(bI?"700 ":"")+"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=bI?T.bu:T.tx;ctx.textAlign="left";ctx.fillText(f0(c[1]),cx+8,yc)}
     });
     ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textAlign="center";
-    ctx.fillStyle="#fff";ctx.fillText(f0(b.v),cx,(showNum?Y((lw+cnt)*rs):Y(b.h))-9);
-    ctx.fillStyle=b.d>=0?"#fff":"#8c8c8c";ctx.fillText((b.d>=0?"+":"")+f0(b.d),cx,(showNum?Y(lw*rs):Y(b.l))+10);
+    if(VIEW==="fp"){ctx.fillStyle="#fff";ctx.fillText(f0(b.v),cx,(showNum?Y((lw+cnt)*rs):Y(b.h))-9);
+    ctx.fillStyle=b.d>=0?"#fff":"#8c8c8c";ctx.fillText((b.d>=0?"+":"")+f0(b.d),cx,(showNum?Y(lw*rs):Y(b.l))+10)}
   }
+  if(VIEW==="bub")drawBubbles(B,a,z,rs,Y,x0);
   /* last price line */
   const lb=B[n-1],ly=Math.round(Y(lb.c))+.5,lc="#fff";
   ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(L,ly);ctx.lineTo(L+Wp,ly);ctx.stroke();ctx.setLineDash([]);
@@ -209,6 +242,17 @@ cv.addEventListener("wheel",e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.ab
 $("zi").onclick=()=>zoom(1.2,W-R-L/2);$("zo").onclick=()=>zoom(1/1.2,W-R-L/2);
 $("fit").onclick=()=>{if(!D)return;colW=defCol();shift=0;draw()};
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+function ui(){
+  document.querySelectorAll("#vw button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
+  document.querySelectorAll("#bm button").forEach(b=>b.classList.toggle("on",b.dataset.m===BM));
+  $("bo").style.display=VIEW==="bub"?"flex":"none";
+  $("sz").style.display=BM==="basic"?"none":"";
+  $("sz").textContent=SZ==="vol"?"Size: Volume":"Size: Delta";
+}
+$("vw").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v||v===VIEW)return;VIEW=v;sv("fp_view",v);ui();draw()});
+$("bm").addEventListener("click",e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m||m===BM)return;BM=m;sv("fp_bm",m);ui();draw()});
+$("sz").onclick=()=>{SZ=SZ==="vol"?"delta":"vol";sv("fp_sz",SZ);ui();draw()};
+ui();
 new ResizeObserver(size).observe($("wrap"));
 
 /* data loop */
