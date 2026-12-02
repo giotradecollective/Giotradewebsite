@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GIOTRADE Balanced Synth Investment | GIOTRADE Group</title>
 <meta name="description" content="Cumulative and daily returns of the GIOTRADE Balanced Synth Investment.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GIOTRADE Group">
+<meta property="og:title" content="GIOTRADE Balanced Synth Investment">
+<meta property="og:description" content="Cumulative and daily returns since inception on 25 November 2026.">
+<meta property="og:url" content="https://giotradegroup.co.za/syntheticinvestments">
 <link rel="canonical" href="https://giotradegroup.co.za/syntheticinvestments">
 <link rel="icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
 <style>
 :root{--bg:#fff;--panel:#faf9f6;--line:#e8e6e1;--tx:#111;--mu:#6a6a6a;--gold:#8a6d2b;--up:#0f8a5f;--dn:#c0392b;--warn:#f5b942;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line)}
+header{border-bottom:1px solid var(--line);background:var(--bg)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .brand{text-decoration:none;font:700 .8rem/1 system-ui;letter-spacing:.28em;color:var(--tx)}
 .brand span{color:var(--mu);font-weight:400}
@@ -23,18 +29,37 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .hnav a:hover,.hnav a:focus-visible{color:var(--tx)}
 @media(max-width:560px){.hnav a{display:none}}
 .demo{display:none;background:var(--warn);color:#000;text-align:center;font:600 .75rem/1 system-ui;letter-spacing:.08em;padding:9px}
-.hero{padding:56px 0 20px}
-h1{font:400 clamp(2rem,5vw,3.2rem)/1.1 Georgia,"Times New Roman",serif;margin:0 0 8px;color:var(--tx)}
-.sub{color:var(--mu);margin:0;max-width:560px}
-.navrow{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:34px}
-.navlbl{font:600 .78rem/1 system-ui;letter-spacing:.06em;color:var(--mu);width:100%}
-#nav{font:400 clamp(3rem,9vw,5rem)/1 Georgia,serif;font-variant-numeric:tabular-nums}
-#day{font:600 1.05rem/1 system-ui;padding-bottom:10px}
-.up{color:var(--up)}.dn{color:var(--dn)}
-section{margin:40px 0}
-h2{font:600 .8rem/1 system-ui;letter-spacing:.08em;color:var(--mu);margin:0 0 14px}
 
-/* chart card */
+.hero{padding:52px 0 8px}
+.eyebrow{font:600 .7rem/1 system-ui;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin:0 0 16px}
+h1{font:400 clamp(1.9rem,4.6vw,3rem)/1.12 Georgia,"Times New Roman",serif;margin:0 0 10px;color:var(--tx)}
+.sub{color:var(--mu);margin:0;max-width:560px}
+.navrow{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:32px}
+.navlbl{font:600 .72rem/1 system-ui;letter-spacing:.08em;color:var(--mu);width:100%;text-transform:uppercase}
+#nav{font:400 clamp(2.8rem,8vw,4.4rem)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+#day{font:600 1rem/1 system-ui;padding-bottom:9px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.meta{display:flex;align-items:center;gap:9px;margin-top:20px;font:500 .78rem/1.3 system-ui;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:#b5b2ab;flex:none}
+.meta.live .dot{background:var(--up);animation:pl 2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(15,138,95,.45)}100%{box-shadow:0 0 0 8px rgba(15,138,95,0)}}
+@media(prefers-reduced-motion:reduce){.meta.live .dot{animation:none}}
+
+section{margin:34px 0}
+h2{font:600 .78rem/1 system-ui;letter-spacing:.1em;color:var(--mu);margin:0;text-transform:uppercase}
+.head2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;min-height:30px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.stat span{display:block;font:600 .66rem/1 system-ui;letter-spacing:.09em;color:var(--mu);text-transform:uppercase;margin-bottom:9px}
+.stat b{font:600 1.2rem/1.1 system-ui;font-variant-numeric:tabular-nums}
+
+.tabs{display:flex;gap:4px}
+.tabs button,.btn{font:600 .74rem/1 system-ui;letter-spacing:.04em;color:var(--mu);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+.tabs button:hover,.btn:hover{color:var(--tx);border-color:#cfccc5}
+.tabs button.on{background:var(--tx);border-color:var(--tx);color:#fff}
+.tabs button:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
 .chartbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 0 8px;overflow:hidden}
 .readout{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:18px 22px 4px}
 .rd-date{font:600 .95rem/1.2 system-ui;color:var(--tx)}
@@ -45,20 +70,23 @@ h2{font:600 .8rem/1 system-ui;letter-spacing:.08em;color:var(--mu);margin:0 0 14
 svg{display:block;width:100%;touch-action:pan-y;overflow:visible}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
-/* table */
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:.88rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 th,td{padding:12px 18px;text-align:right;border-bottom:1px solid var(--line)}
-th{font:600 .72rem/1 system-ui;letter-spacing:.06em;color:var(--mu);background:var(--panel);position:sticky;top:0}
+th{font:600 .7rem/1 system-ui;letter-spacing:.07em;color:var(--mu);background:var(--panel);position:sticky;top:0;text-transform:uppercase}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:var(--panel)}
 .tall{max-height:440px;overflow:auto}
 .empty{padding:70px 20px;text-align:center;color:var(--mu);border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+
+.note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:.82rem;line-height:1.65;color:#4d4d4d}
+.note b{color:var(--tx)}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
 footer{border-top:1px solid var(--line);padding:30px 0 60px;color:#767676;font-size:.74rem;line-height:1.7}
 footer p{margin:0 0 10px;max-width:880px}
 footer a{color:#555}
-@media(max-width:560px){.hero{padding-top:36px}.rd-stats{gap:20px}.readout{padding:16px 16px 2px}}
+@media(max-width:560px){.hero{padding-top:34px}.rd-stats{gap:20px}.readout{padding:16px 16px 2px}.stat{padding:14px}}
 </style>
 </head>
 <body>
@@ -70,19 +98,20 @@ footer a{color:#555}
 
 <main class="wrap">
   <div class="hero">
+    <p class="eyebrow">Fund performance</p>
     <h1>GIOTRADE Balanced Synth Investment</h1>
     <p class="sub">Cumulative and daily returns. Inception 25 November 2026.</p>
     <div class="navrow">
       <div class="navlbl">Cumulative return since inception</div>
       <div id="nav">&ndash;</div><div id="day"></div>
     </div>
+    <div class="meta" id="meta"><i class="dot"></i><span id="upd">&nbsp;</span></div>
   </div>
 
-  <div id="body"></div>
+  <div id="body"><div class="empty">Loading&hellip;</div></div>
 </main>
 
 <footer><div class="wrap">
-  <p id="upd">&nbsp;</p>
   <p>Returns are shown as cumulative percentage return since inception on 25 November 2026. Daily return is the percentage change from the previous day. Returns shown are those of the GIOTRADE Balanced Synth Investment strategy; individual client results may differ. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. Information on this page is general and does not constitute financial, investment, legal or tax advice.</p>
   <p>GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </div></footer>
@@ -90,26 +119,28 @@ footer a{color:#555}
 <script>
 /* ── CONFIG ────────────────────────────────────────────────────────────
    One Supabase row: table fund_feed, id = 1 (data jsonb, updated_at).
-   data = { nav, as_of, inception, history: [["2026-11-25", 0], ...] }  (nav and history values = cumulative return in %)
+   data = { nav, as_of, inception, history: [["2026-11-25", 100], ...] }
+   The Fund EA publishes an INDEX with base 100 (100 = inception), so base:100 and
+   cumulative return % = index - 100. If the feed ever sends cumulative return % directly, set base:0.
    Use the PUBLIC anon key only (read-only policy). */
-const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",table:"fund_feed",pollMs:10000};
+const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",table:"fund_feed",pollMs:10000,base:100,liveSec:180};
 
 const $=id=>document.getElementById(id);
 const num=v=>v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
-const pct=v=>(v>=0?"+":"")+num(v)+"%";
+const pct=v=>(v>=0?"+":"\u2212")+num(Math.abs(v))+"%";
 const cls=v=>v>=0?"up":"dn";
 const fmtD=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const fmtS=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",timeZone:"UTC"});
 const ret=(c,p)=>{const r=((1+c/100)/(1+p/100)-1)*100;return isFinite(r)?r:0};
 const isDemo=new URLSearchParams(location.search).has("demo");
-let last=null,lastKey="",S=[];
+let last=null,lastKey="",S=[],RNG="all";
 
 /* ── DATA ──────────────────────────────────────────────────────────── */
 function demoData(){
   let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   const h=[];let n=100;const d=new Date("2026-01-01"),end=new Date();end.setDate(end.getDate()-1);
-  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;n*=1+(r()-.46)*.009;h.push([d.toISOString().slice(0,10),+(n-100).toFixed(2)]);}
-  return{updated_at:new Date().toISOString(),nav:+(n*(1+(r()-.5)*.003)-100).toFixed(2),history:h};
+  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;n*=1+(r()-.46)*.009;h.push([d.toISOString().slice(0,10),+n.toFixed(4)]);}
+  return{updated_at:new Date().toISOString(),inception:"2026-01-01",nav:+(n*(1+(r()-.5)*.003)).toFixed(4),history:h};
 }
 async function load(){
   if(isDemo)return demoData();
@@ -120,30 +151,62 @@ async function load(){
 }
 
 /* ── RENDER ────────────────────────────────────────────────────────── */
-function empty(msg){$("body").innerHTML=`<div class="empty">${msg}</div>`;$("nav").textContent="–";$("day").textContent="";S=[]}
+function empty(msg){$("body").innerHTML=`<div class="empty">${msg}</div>`;$("nav").textContent="\u2013";$("nav").className="";$("day").textContent="";S=[]}
 
 function render(d){
-  const h=(d.history||[]).filter(p=>Array.isArray(p)&&p.length===2);
-  const cum=Number(d.nav);
+  const h=(d.history||[]).filter(p=>Array.isArray(p)&&p.length===2&&isFinite(Number(p[1])));
+  const cum=Number(d.nav)-CFG.base;
   if(!isFinite(cum))return empty("Data is not available right now.");
   const ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
-  /* feed values are cumulative return in %; the inception row is the 0% starting point */
-  S=h.map(([dt,v])=>[dt,dt===d.inception?0:Number(v)]);
+  /* history values are index levels; subtracting the base gives cumulative return in % (inception = 0%) */
+  S=h.map(([dt,v])=>[dt,Number(v)-CFG.base]);
   if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,cum];else S.push([ud,cum]);
   const prev=S.length>1?S[S.length-2][1]:0,day=ret(cum,prev);
   $("nav").className=cls(cum);$("nav").textContent=pct(cum);
-  $("day").className=cls(day);$("day").textContent=(day>=0?"\u25B2 ":"\u25BC ")+pct(day)+" today";
+  $("day").className=cls(day);$("day").textContent=(day>=0?"\u25B2 ":"\u25BC ")+pct(day)+" 1D";
+
+  /* key figures */
+  const dr=[];for(let i=1;i<S.length;i++)dr.push(ret(S[i][1],S[i-1][1]));
+  const best=dr.length?Math.max(...dr):null,worst=dr.length?Math.min(...dr):null,posN=dr.filter(v=>v>0).length;
+  let pk=1,dd=0;S.forEach(p=>{const v=1+p[1]/100;if(v>pk)pk=v;dd=Math.min(dd,v/pk-1)});
+  const start=d.inception||S[0][0],days=Math.max(0,Math.round((new Date(ud)-new Date(start))/864e5));
+  const stat=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` class="${c}"`:""}>${v}</b></div>`;
+  const statsHtml=stat("Best day",best===null?"\u2013":pct(best),best===null?"":cls(best))
+    +stat("Worst day",worst===null?"\u2013":pct(worst),worst===null?"":cls(worst))
+    +stat("Max drawdown",dd<0?pct(dd*100):"0.00%",dd<0?"dn":"")
+    +stat("Positive days",dr.length?posN+" of "+dr.length:"\u2013")
+    +stat("Days since inception",String(days));
 
   const rows=S.map(([dt,c],i)=>[dt,c,ret(c,i?S[i-1][1]:0)]).reverse();
-  $("body").innerHTML=`<section><h2>Cumulative return</h2>
+  const tabs=S.length>35?`<div class="tabs" id="tabs">${[["1m","1M"],["3m","3M"],["all","All"]].map(([k,l])=>`<button data-r="${k}" class="${RNG===k?"on":""}">${l}</button>`).join("")}</div>`:"";
+  $("body").innerHTML=`<section><div class="stats">${statsHtml}</div></section>
+  <section><div class="head2"><h2>Cumulative return</h2>${tabs}</div>
     <div class="chartbox">
       <div class="readout"><div class="rd-date" id="rd-date"></div>
         <div class="rd-stats"><div><span>Cumulative return</span><b id="rd-cum"></b></div><div><span>Daily return</span><b id="rd-day"></b></div></div></div>
-      <svg id="ch" role="img" aria-label="Cumulative return chart"></svg>
+      <svg id="ch" role="img" aria-label="Cumulative return since inception"></svg>
     </div></section>
-  <section><h2>Daily returns</h2><div class="scroll tall"><table><tr><th>Date</th><th>Cumulative return</th><th>Daily return</th></tr>${rows.map(([dt,c,r])=>`<tr><td>${fmtD(dt)}</td><td class="${cls(c)}">${pct(c)}</td><td class="${cls(r)}">${pct(r)}</td></tr>`).join("")}</table></div></section>`;
+  <section><div class="head2"><h2>Daily returns</h2><button class="btn" id="csv" type="button">Download CSV</button></div>
+    <div class="scroll tall"><table><thead><tr><th>Date</th><th>Cumulative return</th><th>Daily return</th></tr></thead><tbody>${rows.map(([dt,c,r])=>`<tr><td>${fmtD(dt)}</td><td class="${cls(c)}">${pct(c)}</td><td class="${cls(r)}">${pct(r)}</td></tr>`).join("")}</tbody></table></div></section>
+  <section><div class="note">
+    <p><b>Track record:</b> ${days} day${days===1?"":"s"} since inception. ${days<365?"Returns over periods shorter than 12 months are not annualised, may not be representative and should not be relied on as an indication of future results.":"Returns are cumulative and are not annualised."}</p>
+    <p><b>Risk warning:</b> The value of an investment can go down as well as up, and you may lose some or all of your capital. Past performance is not indicative of future results.</p>
+  </div></section>`;
   chart();
 }
+
+function toCSV(){
+  const lines=["Date,Cumulative return (%),Daily return (%)"];
+  S.forEach(([dt,c],i)=>lines.push(dt+","+c.toFixed(2)+","+ret(c,i?S[i-1][1]:0).toFixed(2)));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download="giotrade-balanced-synth-returns.csv";document.body.appendChild(a);a.click();a.remove();
+}
+$("body").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.r){RNG=t.dataset.r;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.r===RNG));chart()}
+  else if(t.id==="csv")toCSV();
+});
 
 /* nice round axis ticks */
 function niceTicks(lo,hi,n){
@@ -173,8 +236,14 @@ function smooth(p){
 let V=null;
 function chart(){
   const svg=$("ch");if(!svg||!S.length)return;
-  const a=S,n=a.length,W=Math.max(300,svg.parentNode.clientWidth),H=320;
-  const m={l:62,r:30,t:16,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  let i0=0;
+  if(RNG!=="all"&&S.length>1){
+    const cut=new Date(S[S.length-1][0]).getTime()-(RNG==="1m"?30:90)*864e5;
+    i0=S.findIndex(p=>new Date(p[0]).getTime()>=cut);if(i0<0)i0=0;
+  }
+  const a=S.slice(i0),p0=i0?S[i0-1][1]:0,n=a.length;
+  const W=Math.max(300,svg.parentNode.clientWidth),H=W<520?260:320;
+  const m={l:W<520?54:62,r:W<520?20:30,t:16,b:36},pw=W-m.l-m.r,ph=H-m.t-m.b;
   const vals=a.map(p=>p[1]);
   let lo=Math.min(0,...vals),hi=Math.max(0,...vals);if(hi-lo<1)hi=lo+1;
   const ticks=niceTicks(lo,hi,4),dmin=ticks[0],dmax=ticks[ticks.length-1];
@@ -210,16 +279,16 @@ function chart(){
     <circle id="hd" r="5.5" fill="#fff" stroke="#111" stroke-width="2.5" style="display:none"/>
     <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="6" fill="#111" stroke="#fff" stroke-width="2.5"/>
     <rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
-  V={pts,n,a};
+  V={pts,n,a,p0};
   show(n-1,false);
-  const at=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(W/r.width);let b=0,bd=1e9;pts.forEach((p,i)=>{const dd=Math.abs(p[0]-x);if(dd<bd){bd=dd;b=i}});return b};
+  const at=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(W/(r.width||W));let b=0,bd=1e9;pts.forEach((p,i)=>{const dd=Math.abs(p[0]-x);if(dd<bd){bd=dd;b=i}});return b};
   svg.onpointermove=e=>show(at(e),true);
   svg.onpointerdown=e=>show(at(e),true);
   svg.onpointerleave=()=>show(n-1,false);
 }
 function show(i,hover){
   if(!V)return;
-  const{pts,a}=V,p=a[i],c=p[1],r=ret(c,i?a[i-1][1]:0);
+  const{pts,a,p0}=V,p=a[i],c=p[1],r=ret(c,i?a[i-1][1]:p0);
   $("rd-date").textContent=fmtD(p[0]);
   const rc=$("rd-cum"),rd=$("rd-day");
   rc.textContent=pct(c);rc.className=cls(c);
@@ -233,7 +302,9 @@ let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnima
 /* ── LOOP ──────────────────────────────────────────────────────────── */
 function status(d,ok){
   if(!d)return;
-  $("upd").textContent="Last updated "+new Date(d.updated_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"medium",timeStyle:"short"})+" (SAST)"+(ok?"":" · connection lost, showing last update");
+  const t=new Date(d.updated_at),age=(Date.now()-t.getTime())/1000,live=ok&&age<CFG.liveSec;
+  $("meta").className="meta"+(live?" live":"");
+  $("upd").textContent=(live?"Live \u00B7 ":"")+"Updated "+t.toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"medium",timeStyle:"short"})+" SAST"+(ok?"":" \u00B7 connection lost, showing last update");
 }
 async function tick(){
   try{
