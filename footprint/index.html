@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Flow Chart | GIOTRADE Group</title>
+<meta name="description" content="Live tick-based footprint (order flow) chart by GIOTRADE Investment Solutions.">
+<link rel="canonical" href="https://giotradegroup.co.za/footprint">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#131722;--pn:#1e222d;--ln:#2a2e39;--tx:#d1d4dc;--mu:#787b86;--up:#26a69a;--dn:#ef5350;--bl:#2962ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,Ubuntu,sans-serif}
+.tb{height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--bg)}
+.brand{font:700 .72rem/1 system-ui;letter-spacing:.26em;color:#fff;text-decoration:none;white-space:nowrap}
+.brand span{color:var(--mu);font-weight:400}
+.sep{width:1px;height:22px;background:var(--ln)}
+.chip{font-weight:600;color:var(--tx);padding:5px 9px;border-radius:5px;background:var(--pn);white-space:nowrap}
+.chip.m{color:var(--mu);font-weight:500}
+.sp{flex:1}
+.pill{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.75rem;padding:5px 10px;border-radius:14px;background:var(--pn);color:var(--mu);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dn)}
+.pill.live{color:var(--up)}.pill.live i{background:var(--up);animation:p 1.6s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(38,166,154,.6)}100%{box-shadow:0 0 0 8px rgba(38,166,154,0)}}
+.btn{border:0;background:var(--pn);color:var(--tx);height:30px;min-width:30px;padding:0 9px;border-radius:5px;font:600 .8rem system-ui;cursor:pointer}
+.btn:hover{background:var(--ln)}
+#wrap{position:relative;height:calc(100vh - 48px);min-height:520px;background:var(--bg)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#leg{position:absolute;left:92px;top:8px;font:12px/1.5 -apple-system,"Trebuchet MS",sans-serif;pointer-events:none;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+#leg b{font-size:14px;color:#fff;font-weight:600}
+#leg .l{color:var(--mu)}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;padding:20px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+footer{border-top:1px solid var(--ln);padding:18px 16px 40px;color:#6b6e7a;font-size:.72rem;line-height:1.7}
+footer p{margin:0 0 8px;max-width:960px}footer a{color:#8a8d99}
+@media(max-width:700px){.hide{display:none}#leg{left:8px;top:6px}}
+</style>
+</head>
+<body>
+<div class="tb">
+  <a class="brand" href="/">GIOTRADE <span>GROUP</span></a><div class="sep hide"></div>
+  <div class="chip" id="sym">&ndash;</div><div class="chip m" id="tf">&ndash;</div><div class="chip m hide">Footprint</div>
+  <div class="sp"></div>
+  <div class="pill" id="st"><i></i><span id="stt">Connecting</span></div>
+  <button class="btn" id="zo" title="Zoom out">&minus;</button><button class="btn" id="zi" title="Zoom in">+</button>
+  <button class="btn hide" id="fit" title="Fit &amp; jump to latest">Fit</button><button class="btn hide" id="fs" title="Fullscreen">&#x26F6;</button>
+</div>
+<div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div>
+<footer>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Drag to pan, scroll or use +/&minus; to zoom. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
+</footer>
+<script>
+const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",pollMs:1000,staleSec:15};
+const T={bg:"#131722",grid:"#1e222d",ax:"#2a2e39",tx:"#d1d4dc",mu:"#787b86",up:"#26a69a",dn:"#ef5350",bu:"#5b9cf6",se:"#ff6b6b",poc:"#f5b942"};
+const L=76,R=72,AXH=26,ROWH=20,TH=6*ROWH,TBL=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],IMB=3,IMBMIN=2;
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
+let D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
+const f0=v=>Math.round(v).toLocaleString("en-US");
+const fmtT=(s,full)=>{const d=new Date(s*1000).toISOString();return full?d.slice(5,10).replace("-","/")+" "+d.slice(11,16):d.slice(11,16)};
+const mix=(a,b,t)=>`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(",")})`;
+
+async function load(){
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=eq.live&select=data,updated_at`,{cache:"no-store",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key}});
+  if(!r.ok)throw 0;const row=(await r.json())[0];if(!row||!row.data||!row.data.bars||!row.data.bars.length)throw 0;
+  return{d:row.data,u:new Date(row.updated_at).getTime()};
+}
+function size(){const w=$("wrap");dpr=window.devicePixelRatio||1;W=w.clientWidth;H=w.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
+function clamp(){const n=D.bars.length,Wp=W-L-R;shift=Math.max(-colW*2,Math.min(shift,Math.max(0,n*colW-Wp)))}
+function zoom(f,ax){
+  if(!D)return;const n=D.bars.length,Wp=W-L-R,x0=L+Wp-n*colW+shift,p=(ax-x0)/colW;
+  colW=Math.max(56,Math.min(320,colW*f));shift=ax-(L+Wp-n*colW)-p*colW;draw();
+}
+
+function draw(){
+  if(!D||!W)return;
+  const B=D.bars,n=B.length,rs=D.rs,Wp=W-L-R,mainH=H-AXH-TH-1;
+  clamp();const x0=L+Wp-n*colW+shift;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
+  let a=Math.max(0,Math.floor((L-x0)/colW)),z=Math.min(n-1,Math.ceil((L+Wp-x0)/colW)-1);
+  if(a>z)a=z=Math.max(0,Math.min(n-1,a));
+  let hi=-1e18,lo=1e18,mxc=1;
+  for(let i=a;i<=z;i++){hi=Math.max(hi,B[i].h);lo=Math.min(lo,B[i].l);B[i].r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1])})}
+  const minR=Math.floor(lo/rs+1e-9),maxR=Math.floor(hi/rs+1e-9),pLo=(minR-3)*rs,pHi=(maxR+4)*rs;
+  const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo),showNum=rowPx>=11&&colW>=88;
+  S={x0,Wp,mainH,pHi,pLo,n};
+  ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textBaseline="middle";
+
+  /* watermark */
+  ctx.fillStyle="rgba(120,123,134,.09)";ctx.font="700 52px -apple-system,'Trebuchet MS',sans-serif";ctx.textAlign="center";
+  ctx.fillText(D.sym,L+Wp/2,mainH/2);ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";
+
+  /* grid + right price axis */
+  const step=Math.max(1,Math.ceil(26/rowPx));
+  for(let i=Math.ceil(minR/step)*step-step;i<=maxR+3;i+=step){const y=Math.round(Y(i*rs))+.5;if(y<0||y>mainH)continue;
+    ctx.fillStyle=T.grid;ctx.fillRect(L,y-.5,Wp,1);ctx.fillStyle=T.mu;ctx.textAlign="left";ctx.fillText((i*rs).toFixed(D.digits),L+Wp+8,y)}
+  ctx.fillStyle=T.ax;ctx.fillRect(L+Wp,0,1,mainH);
+
+  /* cumulative delta */
+  let cum=0,cvol=0;const C=[];for(let k=0;k<n;k++){cum+=B[k].d;cvol+=B[k].v;C[k]=[cum,cvol?cum/cvol*100:0]}
+  /* NB: table cumulates from the oldest bar sent to the newest */
+
+  ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
+  for(let i=a;i<=z;i++){
+    const b=B[i],cl=x0+i*colW,cx=cl+colW/2,r=b.r,cnt=r.length,lw=b.lo;
+    ctx.fillStyle=T.grid;ctx.fillRect(Math.round(cl),0,1,mainH);
+    let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});
+    if(showNum){
+      r.forEach((c,j)=>{const yt=Y((lw+j+1)*rs),yb=Y((lw+j)*rs),h=yb-yt-1;
+        if(c[0]>0){ctx.fillStyle=`rgba(239,83,80,${.06+.4*c[0]/mxc})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
+        if(c[1]>0){ctx.fillStyle=`rgba(38,166,154,${.06+.4*c[1]/mxc})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}});
+      if(poc>=0){const yt=Y((lw+poc+1)*rs),yb=Y((lw+poc)*rs);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(cl+3.5,yt+.5,colW-7,yb-yt-1)}
+    }
+    const col=b.c>=b.o?T.up:T.dn,yO=Y(b.o),yC=Y(b.c);
+    ctx.fillStyle=col;ctx.fillRect(Math.round(cx),Y(b.h),1,Y(b.l)-Y(b.h)+1);
+    ctx.fillRect(Math.round(cx)-3,Math.min(yO,yC),7,Math.max(1,Math.abs(yO-yC)));
+    if(showNum)r.forEach((c,j)=>{
+      const yc=(Y((lw+j+1)*rs)+Y((lw+j)*rs))/2,bI=j>0&&c[1]>=IMBMIN&&c[1]>=IMB*r[j-1][0],sI=j<cnt-1&&c[0]>=IMBMIN&&c[0]>=IMB*r[j+1][1];
+      if(c[0]>0){ctx.font=(sI?"700 ":"")+"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=sI?T.se:T.tx;ctx.textAlign="right";ctx.fillText(f0(c[0]),cx-8,yc)}
+      if(c[1]>0){ctx.font=(bI?"700 ":"")+"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=bI?T.bu:T.tx;ctx.textAlign="left";ctx.fillText(f0(c[1]),cx+8,yc)}
+    });
+    ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textAlign="center";
+    ctx.fillStyle="#fff";ctx.fillText(f0(b.v),cx,(showNum?Y((lw+cnt)*rs):Y(b.h))-9);
+    ctx.fillStyle=b.d>=0?T.bu:T.se;ctx.fillText((b.d>=0?"+":"")+f0(b.d),cx,(showNum?Y(lw*rs):Y(b.l))+10);
+  }
+  /* last price line */
+  const lb=B[n-1],ly=Math.round(Y(lb.c))+.5,lc=lb.c>=lb.o?T.up:T.dn;
+  ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(L,ly);ctx.lineTo(L+Wp,ly);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+  if(ly>0&&ly<mainH){ctx.fillStyle=lc;ctx.fillRect(L+Wp,ly-10,R,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillText(lb.c.toFixed(D.digits),L+Wp+8,ly);ctx.font="11px -apple-system,'Trebuchet MS',sans-serif"}
+
+  /* time axis */
+  ctx.fillStyle=T.ax;ctx.fillRect(0,mainH,W,1);ctx.fillStyle=T.bg;ctx.fillRect(0,mainH+1,W,AXH);
+  const ev=Math.max(1,Math.ceil(64/colW));ctx.fillStyle=T.mu;ctx.textAlign="center";
+  for(let i=a;i<=z;i++)if((n-1-i)%ev===0){const cx=x0+i*colW+colW/2;if(cx>L+20&&cx<L+Wp-20)ctx.fillText(fmtT(B[i].t,colW*ev>=100),cx,mainH+AXH/2+1)}
+
+  /* delta table */
+  const ty=mainH+AXH+1,val=(k,row)=>[B[k].d,B[k].mx,B[k].mn,C[k][0],B[k].v,C[k][1]][row];
+  const mx=[0,0,0,0,0,0];for(let k=a;k<=z;k++)for(let r=0;r<6;r++)mx[r]=Math.max(mx[r],Math.abs(val(k,r)));
+  ctx.save();ctx.beginPath();ctx.rect(L,ty,Wp,TH);ctx.clip();
+  for(let k=a;k<=z;k++)for(let r=0;r<6;r++){
+    const v=val(k,r),t=mx[r]?Math.abs(v)/mx[r]:0,cl=x0+k*colW,y=ty+r*ROWH;
+    ctx.fillStyle=r===4?mix([30,34,45],[41,98,255],t*.85):v>=0?mix([30,34,45],[38,166,154],t*.85):mix([30,34,45],[239,83,80],t*.85);
+    ctx.fillRect(cl+1,y+1,colW-1,ROWH-1);ctx.fillStyle="#fff";ctx.textAlign="center";
+    ctx.fillText(r===5?v.toFixed(2)+"%":f0(v),cl+colW/2,y+ROWH/2+.5)}
+  ctx.restore();
+  ctx.fillStyle=T.bg;ctx.fillRect(0,ty,L,TH);ctx.fillRect(L+Wp,ty,R,TH);ctx.textAlign="left";ctx.fillStyle=T.mu;
+  TBL.forEach((nm,r)=>ctx.fillText(nm,8,ty+r*ROWH+ROWH/2+.5));
+
+  /* crosshair */
+  let hi_=n-1;
+  if(mouse&&mouse.x>L&&mouse.x<L+Wp&&mouse.y>0&&mouse.y<mainH+AXH+TH){
+    const i=Math.floor((mouse.x-x0)/colW);
+    if(i>=0&&i<n){hi_=i;const cx=Math.round(x0+i*colW+colW/2)+.5;
+      ctx.fillStyle="rgba(120,123,134,.12)";ctx.fillRect(x0+i*colW,0,colW,mainH);
+      ctx.setLineDash([4,4]);ctx.strokeStyle="#758696";ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,mainH);ctx.stroke();
+      if(mouse.y<mainH){ctx.beginPath();ctx.moveTo(L,mouse.y+.5);ctx.lineTo(L+Wp,mouse.y+.5);ctx.stroke()}ctx.setLineDash([]);
+      const tl=fmtT(B[i].t,true),tw=ctx.measureText(tl).width+14;ctx.fillStyle="#363a45";ctx.fillRect(cx-tw/2,mainH+3,tw,AXH-6);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(tl,cx,mainH+AXH/2+1);
+    }
+    if(mouse.y<mainH){const p=pHi-mouse.y/mainH*(pHi-pLo);ctx.fillStyle="#363a45";ctx.fillRect(L+Wp,mouse.y-10,R,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(p.toFixed(D.digits),L+Wp+8,mouse.y)}
+  }
+  legend(hi_);
+}
+function legend(i){
+  const b=D.bars[i],c=b.c>=b.o?"up":"dn",d=D.digits;
+  $("leg").innerHTML=`<b></b><span><span class=l>O</span> <span class=${c}>${b.o.toFixed(d)}</span> <span class=l>H</span> <span class=${c}>${b.h.toFixed(d)}</span> <span class=l>L</span> <span class=${c}>${b.l.toFixed(d)}</span> <span class=l>C</span> <span class=${c}>${b.c.toFixed(d)}</span></span><span><span class=l>Vol</span> ${f0(b.v)} <span class=l>&Delta;</span> <span class=${b.d>=0?"up":"dn"}>${b.d>=0?"+":""}${f0(b.d)}</span></span>`;
+  $("leg").firstChild.textContent=D.sym;
+}
+
+/* interaction */
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,s:shift};cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",e=>{mouse=pos(e);if(drag)shift=drag.s+(e.clientX-drag.x);draw()});
+cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor="crosshair"});
+cv.addEventListener("pointerleave",()=>{if(!drag){mouse=null;draw()}});
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,pos(e).x)},{passive:false});
+$("zi").onclick=()=>zoom(1.2,W-R-L/2);$("zo").onclick=()=>zoom(1/1.2,W-R-L/2);
+$("fit").onclick=()=>{if(!D)return;colW=Math.max(56,Math.min(320,Math.floor((W-L-R)/D.bars.length)));shift=0;draw()};
+$("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+new ResizeObserver(size).observe($("wrap"));
+
+/* data loop */
+function status(){
+  const ok=upd&&(Date.now()-upd)/1000<=CFG.staleSec;$("st").className="pill"+(ok?" live":"");
+  $("stt").textContent=!upd?"Connecting":ok?"LIVE":"Offline · last "+new Date(upd).toLocaleTimeString("en-ZA",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit"});
+}
+async function tick(){
+  try{const r=await load();upd=r.u;D=r.d;
+    if(r.u!==lastKey){lastKey=r.u;$("msg").style.display="none";$("sym").textContent=D.sym;$("tf").textContent=D.tf;
+      if(!tick.f){tick.f=1;colW=Math.max(56,Math.min(320,Math.floor((W-L-R)/D.bars.length)))}draw()}
+  }catch(e){if(!D)$("msg").textContent="Live data is not available right now. Please check back shortly."}
+  status();
+}
+size();setInterval(status,1000);tick();setInterval(tick,CFG.pollMs);
+</script>
+</body>
+</html>
