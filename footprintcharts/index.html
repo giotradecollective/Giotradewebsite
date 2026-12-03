@@ -60,11 +60,12 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
 <div class="tb2">
   <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="bub">Bubbles</button></div>
   <button class="btn" id="ld" title="Show or hide the ladder">Ladder</button>
+  <button class="btn" id="ht" title="Delta heat map behind the candles: green = net buying, red = net selling">Heat</button>
   <div id="bo"><div class="seg" id="bm"><button class="tfb" data-m="basic">Basic</button><button class="tfb" data-m="depth">In-Depth</button><button class="tfb" data-m="wicks">Wicks</button></div><button class="btn" id="sz" title="Size bubbles by delta or by volume"></button></div>
 </div>
 <div id="area"><div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div><div id="side"><canvas id="lc"></canvas></div></div>
 <footer>
-  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Zooming changes how much is drawn, not what the numbers mean: wide columns show sell x buy in every row, medium columns show the delta (buy minus sell) per row, and narrow columns show heat cells (white = net buying, grey = net selling, brighter = more volume). If rows become too short to read they are merged into taller price bands, so the totals stay correct, and the Row figure above the chart tells you the band size. Hover or tap a row for its exact sell, buy and delta. Tap a bar for details. Ladder: one row per candle, newest at the top, showing the close, sell volume, a delta bar and buy volume; a coloured edge marks a 3:1 imbalance, brighter when it repeats on 2 or more candles in a row. The countdown under the price shows the time left in the current candle. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Zooming changes how much is drawn, not what the numbers mean: wide columns show sell x buy in every row, medium columns show the delta (buy minus sell) per row, and narrow columns show heat cells (white = net buying, grey = net selling, brighter = more volume). If rows become too short to read they are merged into taller price bands, so the totals stay correct, and the Row figure above the chart tells you the band size. Hover or tap a row for its exact sell, buy and delta. Heat: behind every candle each price level is shaded green for net buying and red for net selling, brighter for a bigger delta; the Heat button switches it on or off. Tap a bar for details. Ladder: one row per candle, newest at the top, showing the close, sell volume, a delta bar and buy volume; a coloured edge marks a 3:1 imbalance, brighter when it repeats on 2 or more candles in a row. The countdown under the price shows the time left in the current candle. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
   <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </footer>
 <script>
@@ -74,7 +75,7 @@ T.bc="46,160,67";T.sc="200,50,50";
 const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return ok.includes(v)?v:d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let VIEW=ls("fp_view","fp",["fp","bub"]),BM=ls("fp_bm","depth",["basic","depth","wicks"]),SZ=ls("fp_sz","delta",["delta","vol"]);
 const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
-let LD=ls("fp_ld","0",["0","1"])==="1",OFF=null;
+let LD=ls("fp_ld","0",["0","1"])==="1",OFF=null,HT=ls("fp_ht","1",["0","1"])==="1";
 let vm=false,vz=1,vo=0;
 let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH=6*ROWH,IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
@@ -229,6 +230,16 @@ function draw(){
   /* NB: table cumulates from the oldest bar sent to the newest */
 
   ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
+  /* heat map (as in the Giotrade Delta Depth indicator): delta = buy - sell at every price level of every candle, behind the candles.
+     green = net buying, red = net selling; brightness follows the size of the delta against the biggest level on screen */
+  let mxh=0;const AH=[],hk=MODE?KK:Math.max(1,Math.ceil(3/rowPx)),rH=rs*hk;
+  const hAl=d=>{const m=Math.abs(d);return mxh<=0||m<mxh*.05?0:(25+205*Math.sqrt(Math.min(1,m/(mxh*.6))))/255};
+  if(HT){
+    for(let i=a;i<=z;i++){const g=(MODE&&AG[i])||agg(B[i],hk);AH[i]=g;g.r.forEach(c=>{mxh=Math.max(mxh,Math.abs(c[1]-c[0]))})}
+    for(let i=a;i<=z&&mxh>0;i++){const g=AH[i],cl=x0+i*colW;
+      g.r.forEach((c,j)=>{const d=c[1]-c[0],al=hAl(d);if(!al)return;const yt=Y((g.m+j+1)*rH),yb=Y((g.m+j)*rH);
+        ctx.fillStyle=`rgba(${d>=0?"0,200,0":"255,64,64"},${al.toFixed(3)})`;ctx.fillRect(cl+1,yt,colW-2,Math.max(1,yb-yt-1))})}
+  }
   for(let i=a;i<=z;i++){
     const b=B[i],cl=x0+i*colW,cx=cl+colW/2,g=AG[i],r=g?g.r:[],cnt=r.length;
     let cxc=cx,hw=VIEW==="fp"?(MODE==="heat"&&colW<30?1:MODE==="delta"?2:3):Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;
@@ -238,10 +249,10 @@ function draw(){
       if(MODE==="delta")cxc=cl+6;
       r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1];
         if(MODE==="full"){
-          if(c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.05+.3*c[0]/mxc})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
-          if(c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.04+.24*c[1]/mxc})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
+          if(!HT&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.05+.3*c[0]/mxc})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
+          if(!HT&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.04+.24*c[1]/mxc})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
         }else if(tot>0){
-          const al=.08+.62*tot/mxt;ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h);
+          if(!HT){const al=.08+.62*tot/mxt;ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
           if(MODE==="heat"){const[sI,bI]=imb(r,j);ctx.fillStyle="#fff";if(sI)ctx.fillRect(xa,yt+.5,1,h);if(bI)ctx.fillRect(xa+xw-1,yt+.5,1,h)}
         }});
       if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
@@ -252,13 +263,13 @@ function draw(){
     const F11="11px -apple-system,'Trebuchet MS',sans-serif",F11B="700 11px -apple-system,'Trebuchet MS',sans-serif";
     if(MODE==="full")r.forEach((c,j)=>{
       const yc=(Y((g.m+j+1)*rK)+Y((g.m+j)*rK))/2,[sI,bI]=imb(r,j),mw=colW/2-10;
-      if(c[0]>0){ctx.font=sI?F11B:F11;ctx.fillStyle=sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
-      if(c[1]>0){ctx.font=bI?F11B:F11;ctx.fillStyle=bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
+      if(c[0]>0){ctx.font=sI?F11B:F11;ctx.fillStyle=HT?"#fff":sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
+      if(c[1]>0){ctx.font=bI?F11B:F11;ctx.fillStyle=HT?"#fff":bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
     });
     else if(MODE==="delta"){ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
       r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<9)return;
         const d=c[1]-c[0],[sI,bI]=imb(r,j),al=.08+.62*tot/mxt,sg=d>0?"+":"",t=fitTxt(colW-16,sg+f0(d),sg+fk(d));
-        if(t){ctx.font=(sI||bI)?F11B:F11;ctx.fillStyle=(d>=0&&al>.5)?"#000":"#fff";ctx.fillText(t,tx,(yt+yb)/2)}})}
+        if(t){ctx.font=(sI||bI)?F11B:F11;ctx.fillStyle=HT?((d>0&&hAl(d)>.6)?"#000":"#fff"):((d>=0&&al>.5)?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
     ctx.font=F11;ctx.textAlign="center";
     if(MODE){
       if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cx,Y((g.m+cnt)*rK)-9)}}
@@ -349,12 +360,13 @@ function ui(){
   $("bo").style.display=VIEW==="bub"?"flex":"none";
   $("sz").style.display=BM==="basic"?"none":"";
   $("sz").textContent=SZ==="vol"?"Size: Volume":"Size: Delta";
-  $("ld").classList.toggle("on",LD);$("side").style.display=LD?"block":"none";
+  $("ld").classList.toggle("on",LD);$("ht").classList.toggle("on",HT);$("side").style.display=LD?"block":"none";
 }
 $("vw").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v||v===VIEW)return;VIEW=v;sv("fp_view",v);ui();draw()});
 $("bm").addEventListener("click",e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m||m===BM)return;BM=m;sv("fp_bm",m);ui();draw()});
 $("sz").onclick=()=>{SZ=SZ==="vol"?"delta":"vol";sv("fp_sz",SZ);ui();draw()};
 $("ld").onclick=()=>{LD=!LD;sv("fp_ld",LD?"1":"0");ui();lsize()};
+$("ht").onclick=()=>{HT=!HT;sv("fp_ht",HT?"1":"0");ui();draw()};
 ui();
 new ResizeObserver(size).observe($("wrap"));
 new ResizeObserver(lsize).observe($("side"));
