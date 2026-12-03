@@ -58,7 +58,7 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
   <button class="btn" id="fit" title="Jump to the latest bar">Latest</button><button class="btn hide" id="fs" title="Fullscreen">&#x26F6;</button>
 </div>
 <div class="tb2">
-  <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="bub">Bubbles</button></div>
+  <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="prof">Profile</button><button class="tfb" data-v="bub">Bubbles</button></div>
   <button class="btn" id="ld" title="Show or hide the ladder">Ladder</button>
   <button class="btn" id="ht" title="Delta heat map behind the candles: green = net buying, red = net selling">Heat</button>
   <div id="bo"><div class="seg" id="bm"><button class="tfb" data-m="basic">Basic</button><button class="tfb" data-m="depth">In-Depth</button><button class="tfb" data-m="wicks">Wicks</button></div><button class="btn" id="sz" title="Size bubbles by delta or by volume"></button></div>
@@ -73,7 +73,7 @@ const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1N
 const T={bg:"#000000",grid:"#161616",ax:"#262626",tx:"#9a9a9a",mu:"#8c8c8c",up:"#ffffff",dn:"#8c8c8c",bu:"#ffffff",se:"#ffffff",poc:"#ffffff"};
 T.bc="46,160,67";T.sc="200,50,50";
 const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return ok.includes(v)?v:d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let VIEW=ls("fp_view","fp",["fp","bub"]),BM=ls("fp_bm","depth",["basic","depth","wicks"]),SZ=ls("fp_sz","delta",["delta","vol"]);
+let VIEW=ls("fp_view","fp",["fp","bub","prof"]),BM=ls("fp_bm","depth",["basic","depth","wicks"]),SZ=ls("fp_sz","delta",["delta","vol"]);
 const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
 let LD=ls("fp_ld","0",["0","1"])==="1",OFF=null,HT=ls("fp_ht","1",["0","1"])==="1";
 let vm=false,vz=1,vo=0;
@@ -212,7 +212,7 @@ function draw(){
   if(vm){const c=(pLo+pHi)/2+vo,h=(pHi-pLo)/2/vz;pLo=c-h;pHi=c+h}
   const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo);
   /* level of detail: wide column = sell x buy, medium = delta per row, narrow = heat cells; short rows are merged into taller bands */
-  const MODE=VIEW!=="fp"?"":colW>=88?"full":colW>=44?"delta":"heat",KK=MODE?Math.max(1,Math.ceil((MODE==="heat"?3:13)/rowPx)):1,rK=rs*KK;
+  const MODE=VIEW==="prof"?"prof":VIEW!=="fp"?"":colW>=88?"full":colW>=44?"delta":"heat",KK=MODE?Math.max(1,Math.ceil((MODE==="heat"?3:MODE==="prof"?12:13)/rowPx)):1,rK=rs*KK;
   curK=KK;curMode=MODE;
   let mxc=1,mxt=1;const AG=[];
   if(MODE)for(let i=a;i<=z;i++){const g=agg(B[i],KK);AG[i]=g;g.r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1]);mxt=Math.max(mxt,c[0]+c[1])})}
@@ -235,7 +235,7 @@ function draw(){
   let mxh=0,href=0;const AH=[],hk=MODE?KK:Math.max(1,Math.ceil(3/rowPx)),rH=rs*hk;
   const hAl=d=>{const m=Math.abs(d);return mxh<=0||m<href*.03?0:(70+185*Math.pow(Math.min(1,m/href),.55))/255};
   const HV=[];
-  if(HT){
+  if(HT&&MODE!=="prof"){
     for(let i=a;i<=z;i++){const g=(MODE&&AG[i])||agg(B[i],hk);AH[i]=g;g.r.forEach(c=>{const m=Math.abs(c[1]-c[0]);if(m>0)HV.push(m);mxh=Math.max(mxh,m)})}
     if(HV.length){HV.sort((p,q)=>p-q);href=Math.max(1e-9,HV[Math.min(HV.length-1,Math.floor(HV.length*.9))])}
     for(let i=a;i<=z&&mxh>0;i++){const g=AH[i],cl=x0+i*colW;
@@ -244,8 +244,23 @@ function draw(){
   }
   for(let i=a;i<=z;i++){
     const b=B[i],cl=x0+i*colW,cx=cl+colW/2,g=AG[i],r=g?g.r:[],cnt=r.length;
-    let cxc=cx,hw=VIEW==="fp"?(MODE==="heat"&&colW<30?1:MODE==="delta"?2:3):Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;
-    if(MODE){
+    let cxc=cx,hw=MODE==="prof"?4:VIEW==="fp"?(MODE==="heat"&&colW<30?1:MODE==="delta"?2:3):Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;
+    if(MODE==="prof"){
+      cxc=cl+Math.round(colW*.52);
+      const xl=cl+3,maxL=Math.max(8,cxc-hw-3-xl);let pocJ=-1,best=0,mxr=0;
+      r.forEach((c,j)=>{const t=c[0]+c[1];mxr=Math.max(mxr,t);if(t>best){best=t;pocJ=j}});
+      if(mxr>0)r.forEach((c,j)=>{const t=c[0]+c[1];if(!t)return;
+        const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=Math.max(1,yb-yt-1),q=t/mxr,len=Math.max(2,Math.round(q*maxL));
+        if(j===pocJ)ctx.fillStyle="#d08a14";
+        else if(q<.3)ctx.fillStyle=mix([48,48,48],[70,78,70],q/.3);
+        else ctx.fillStyle=mix([0,62,0],[30,185,40],Math.pow((q-.3)/.7,.8));
+        ctx.fillRect(cxc-hw-3-len,yt+.5,len,h);
+        if(colW>=62){const tx=cxc+hw+5,tw=cl+colW-2-tx,[sI,bI]=imb(r,j);
+          if(tw>14&&h>=9){ctx.font=(sI||bI)?"700 11px -apple-system,'Trebuchet MS',sans-serif":"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=j===pocJ?"#fff":"#4aa3ff";ctx.textAlign="left";
+            const tt=fitTxt(tw,f0(t),fk(t));if(tt)ctx.fillText(tt,tx,(yt+yb)/2)}}
+      });
+    }
+    if(MODE&&MODE!=="prof"){
       let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});
       const xa=MODE==="full"?cl+4:MODE==="delta"?cl+12:cl+2,xw=MODE==="full"?colW-8:MODE==="delta"?colW-14:colW-4;
       if(MODE==="delta")cxc=cl+6;
@@ -259,9 +274,9 @@ function draw(){
         }});
       if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
     }
-    const col="#fff",up=b.c>=b.o,yO=Y(b.o),yC=Y(b.c);
+    const col=MODE==="prof"?(b.c>=b.o?"#10b45a":"#d93a35"):"#fff",up=b.c>=b.o,yO=Y(b.o),yC=Y(b.c);
     ctx.fillStyle=col;ctx.fillRect(Math.round(cxc),Y(b.h),1,Y(b.l)-Y(b.h)+1);
-    const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up)ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cxc)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
+    const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up||MODE==="prof")ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cxc)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
     const F11="11px -apple-system,'Trebuchet MS',sans-serif",F11B="700 11px -apple-system,'Trebuchet MS',sans-serif";
     if(MODE==="full")r.forEach((c,j)=>{
       const yc=(Y((g.m+j+1)*rK)+Y((g.m+j)*rK))/2,[sI,bI]=imb(r,j),mw=colW/2-10;
@@ -273,7 +288,10 @@ function draw(){
         const d=c[1]-c[0],[sI,bI]=imb(r,j),al=.08+.62*tot/mxt,sg=d>0?"+":"",t=fitTxt(colW-16,sg+f0(d),sg+fk(d));
         if(t){ctx.font=(sI||bI)?F11B:F11;ctx.fillStyle=HT?((d>0&&hAl(d)>.6)?"#000":"#fff"):((d>=0&&al>.5)?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
     ctx.font=F11;ctx.textAlign="center";
-    if(MODE){
+    if(MODE==="prof"){
+      if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cxc,Y(b.h)-9)}}
+      if(colW>=30){const sg=b.d>=0?"+":"",t=fitTxt(colW-4,sg+f0(b.d),sg+fk(b.d));if(t){ctx.fillStyle="#4aa3ff";ctx.fillText(t,cxc,Y(b.l)+10)}}
+    }else if(MODE){
       if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cx,Y((g.m+cnt)*rK)-9)}}
       if(colW>=30){const sg=b.d>=0?"+":"",t=fitTxt(colW-4,sg+f0(b.d),sg+fk(b.d));if(t){ctx.fillStyle=b.d>=0?"#fff":"#8c8c8c";ctx.fillText(t,cx,Y(g.m*rK)+10)}}
     }
@@ -325,7 +343,7 @@ function draw(){
   legend(hi_);
 }
 function legend(i){
-  const ex=curMode?`<span><span class=l>Row</span> ${+(D.rs*curK).toFixed(D.digits)}${curK>1?" (merged x"+curK+")":""} <span class=l>&middot;</span> ${{full:"Sell x Buy",delta:"&Delta; per row",heat:"Heat map"}[curMode]}</span>`:"";const b=D.bars[i],c=b.c>=b.o?"up":"dn",d=D.digits;
+  const ex=curMode?`<span><span class=l>Row</span> ${+(D.rs*curK).toFixed(D.digits)}${curK>1?" (merged x"+curK+")":""} <span class=l>&middot;</span> ${{full:"Sell x Buy",delta:"&Delta; per row",heat:"Heat map",prof:"Volume profile"}[curMode]}</span>`:"";const b=D.bars[i],c=b.c>=b.o?"up":"dn",d=D.digits;
   $("leg").innerHTML=`<b></b><span><span class=l>O</span> <span class=${c}>${b.o.toFixed(d)}</span> <span class=l>H</span> <span class=${c}>${b.h.toFixed(d)}</span> <span class=l>L</span> <span class=${c}>${b.l.toFixed(d)}</span> <span class=l>C</span> <span class=${c}>${b.c.toFixed(d)}</span></span><span><span class=l>Vol</span> ${f0(b.v)} <span class=l>&Delta;</span> <span class=${b.d>=0?"up":"dn"}>${b.d>=0?"+":""}${f0(b.d)}</span></span>${ex}`;
   $("leg").firstChild.textContent=D.sym;
 }
