@@ -232,10 +232,12 @@ function draw(){
   ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
   /* heat map (as in the Giotrade Delta Depth indicator): delta = buy - sell at every price level of every candle, behind the candles.
      green = net buying, red = net selling; brightness follows the size of the delta against the biggest level on screen */
-  let mxh=0;const AH=[],hk=MODE?KK:Math.max(1,Math.ceil(3/rowPx)),rH=rs*hk;
-  const hAl=d=>{const m=Math.abs(d);return mxh<=0||m<mxh*.05?0:(25+205*Math.sqrt(Math.min(1,m/(mxh*.6))))/255};
+  let mxh=0,href=0;const AH=[],hk=MODE?KK:Math.max(1,Math.ceil(3/rowPx)),rH=rs*hk;
+  const hAl=d=>{const m=Math.abs(d);return mxh<=0||m<href*.03?0:(70+185*Math.pow(Math.min(1,m/href),.55))/255};
+  const HV=[];
   if(HT){
-    for(let i=a;i<=z;i++){const g=(MODE&&AG[i])||agg(B[i],hk);AH[i]=g;g.r.forEach(c=>{mxh=Math.max(mxh,Math.abs(c[1]-c[0]))})}
+    for(let i=a;i<=z;i++){const g=(MODE&&AG[i])||agg(B[i],hk);AH[i]=g;g.r.forEach(c=>{const m=Math.abs(c[1]-c[0]);if(m>0)HV.push(m);mxh=Math.max(mxh,m)})}
+    if(HV.length){HV.sort((p,q)=>p-q);href=Math.max(1e-9,HV[Math.min(HV.length-1,Math.floor(HV.length*.9))])}
     for(let i=a;i<=z&&mxh>0;i++){const g=AH[i],cl=x0+i*colW;
       g.r.forEach((c,j)=>{const d=c[1]-c[0],al=hAl(d);if(!al)return;const yt=Y((g.m+j+1)*rH),yb=Y((g.m+j)*rH);
         ctx.fillStyle=`rgba(${d>=0?"0,200,0":"255,64,64"},${al.toFixed(3)})`;ctx.fillRect(cl+1,yt,colW-2,Math.max(1,yb-yt-1))})}
@@ -249,10 +251,10 @@ function draw(){
       if(MODE==="delta")cxc=cl+6;
       r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1];
         if(MODE==="full"){
-          if(!HT&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.05+.3*c[0]/mxc})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
-          if(!HT&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.04+.24*c[1]/mxc})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
+          if(!HT&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.12+.6*Math.sqrt(c[0]/mxc)})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
+          if(!HT&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.1+.55*Math.sqrt(c[1]/mxc)})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
         }else if(tot>0){
-          if(!HT){const al=.08+.62*tot/mxt;ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
+          if(!HT){const al=.15+.8*Math.sqrt(tot/mxt);ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
           if(MODE==="heat"){const[sI,bI]=imb(r,j);ctx.fillStyle="#fff";if(sI)ctx.fillRect(xa,yt+.5,1,h);if(bI)ctx.fillRect(xa+xw-1,yt+.5,1,h)}
         }});
       if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
