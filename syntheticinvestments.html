@@ -90,7 +90,9 @@ footer a{color:#555}
 <script>
 /* ── CONFIG ────────────────────────────────────────────────────────────
    One Supabase row: table fund_feed, id = 1 (data jsonb, updated_at).
-   data = { nav, as_of, inception, history: [["2026-11-25", 0], ...] }  (nav and history values = cumulative return in %)
+   data = { nav, as_of, inception, history: [["2026-11-25", 100], ...] }
+   The feed sends an index that starts at 100; load() converts it to
+   cumulative return in % (index minus 100) before the page uses it.
    Use the PUBLIC anon key only (read-only policy). */
 const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",table:"fund_feed",pollMs:10000};
 
@@ -116,7 +118,8 @@ async function load(){
   const r=await fetch(`${CFG.url}/rest/v1/${CFG.table}?id=eq.1&select=data,updated_at`,{cache:"no-store",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key}});
   if(!r.ok)throw new Error("HTTP "+r.status);
   const row=(await r.json())[0];if(!row||!row.data)throw new Error("empty");
-  return{...row.data,updated_at:row.updated_at};
+  const x=row.data,c=v=>Number(v)-100;
+  return{...x,nav:c(x.nav),history:(x.history||[]).map(([d,v])=>[d,c(v)]),updated_at:row.updated_at};
 }
 
 /* ── RENDER ────────────────────────────────────────────────────────── */
@@ -127,7 +130,7 @@ function render(d){
   const cum=Number(d.nav);
   if(!isFinite(cum))return empty("Data is not available right now.");
   const ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
-  /* feed values are cumulative return in %; the inception row is the 0% starting point */
+  /* values are cumulative return in %; the inception row is the 0% starting point */
   S=h.map(([dt,v])=>[dt,dt===d.inception?0:Number(v)]);
   if(S.length&&S[S.length-1][0]===ud)S[S.length-1]=[ud,cum];else S.push([ud,cum]);
   const prev=S.length>1?S[S.length-2][1]:0,day=ret(cum,prev);
