@@ -64,7 +64,7 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
 </div>
 <div id="area"><div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div><div id="side"><canvas id="lc"></canvas></div></div>
 <footer>
-  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Tap a bar for details. Ladder: one row per candle, newest at the top, showing the close, sell volume, a delta bar and buy volume; a coloured edge marks a 3:1 imbalance, brighter when it repeats on 2 or more candles in a row. The countdown under the price shows the time left in the current candle. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Zooming changes how much is drawn, not what the numbers mean: wide columns show sell x buy in every row, medium columns show the delta (buy minus sell) per row, and narrow columns show heat cells (white = net buying, grey = net selling, brighter = more volume). If rows become too short to read they are merged into taller price bands, so the totals stay correct, and the Row figure above the chart tells you the band size. Hover or tap a row for its exact sell, buy and delta. Tap a bar for details. Ladder: one row per candle, newest at the top, showing the close, sell volume, a delta bar and buy volume; a coloured edge marks a 3:1 imbalance, brighter when it repeats on 2 or more candles in a row. The countdown under the price shows the time left in the current candle. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
   <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </footer>
 <script>
@@ -111,7 +111,7 @@ function size(){const w=$("wrap");dpr=window.devicePixelRatio||1;W=w.clientWidth
 function clamp(){const n=D.bars.length,Wp=W-L-R;shift=Math.max(-colW*2,Math.min(shift,Math.max(0,n*colW-Wp)))}
 function zoom(f,ax){
   if(!D)return;const n=D.bars.length,Wp=W-L-R,x0=L+Wp-n*colW+shift,p=(ax-x0)/colW;
-  colW=Math.max(56,Math.min(320,colW*f));shift=ax-(L+Wp-n*colW)-p*colW;draw();
+  colW=Math.max(14,Math.min(320,colW*f));shift=ax-(L+Wp-n*colW)-p*colW;draw();
 }
 
 function cdown(){
@@ -187,6 +187,17 @@ function drawBubbles(B,a,z,rs,Y,x0){
   }
 }
 
+/* level of detail: what is drawn depends on column width, row height is handled by merging rows into bands */
+let curK=1,curMode="";
+const fk=v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1)+"M":a>=1e3?(v/1e3).toFixed(a>=1e4?0:1)+"k":String(Math.round(v))};
+function fitTxt(w,...c){for(const t of c)if(t!==""&&ctx.measureText(t).width<=w)return t;return""}
+/* merge k price rows into one band; bands are aligned to absolute multiples of k so they stay put while scrolling */
+function agg(b,k){const r=b.r;if(k<=1)return{m:b.lo,r:r};
+  const m0=Math.floor(b.lo/k),m1=Math.floor((b.lo+r.length-1)/k),out=[];
+  for(let m=m0;m<=m1;m++)out.push([0,0]);
+  for(let j=0;j<r.length;j++){const o=out[Math.floor((b.lo+j)/k)-m0];o[0]+=r[j][0];o[1]+=r[j][1]}
+  return{m:m0,r:out}}
+const imb=(r,j)=>[j<r.length-1&&r[j][0]>=IMBMIN&&r[j][0]>=IMB*r[j+1][1],j>0&&r[j][1]>=IMBMIN&&r[j][1]>=IMB*r[j-1][0]];
 function draw(){
   if(!D||!W)return;
   const B=D.bars,n=B.length,rs=D.rs,Wp=W-L-R,mainH=H-AXH-TH-1;
@@ -194,11 +205,16 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
   let a=Math.max(0,Math.floor((L-x0)/colW)),z=Math.min(n-1,Math.ceil((L+Wp-x0)/colW)-1);
   if(a>z)a=z=Math.max(0,Math.min(n-1,a));
-  let hi=-1e18,lo=1e18,mxc=1;
-  for(let i=a;i<=z;i++){hi=Math.max(hi,B[i].h);lo=Math.min(lo,B[i].l);B[i].r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1])})}
+  let hi=-1e18,lo=1e18;
+  for(let i=a;i<=z;i++){hi=Math.max(hi,B[i].h);lo=Math.min(lo,B[i].l)}
   const minR=Math.floor(lo/rs+1e-9),maxR=Math.floor(hi/rs+1e-9);let pLo=(minR-3)*rs,pHi=(maxR+4)*rs;
   if(vm){const c=(pLo+pHi)/2+vo,h=(pHi-pLo)/2/vz;pLo=c-h;pHi=c+h}
-  const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo),showNum=VIEW==="fp"&&rowPx>=11&&colW>=88;
+  const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo);
+  /* level of detail: wide column = sell x buy, medium = delta per row, narrow = heat cells; short rows are merged into taller bands */
+  const MODE=VIEW!=="fp"?"":colW>=88?"full":colW>=44?"delta":"heat",KK=MODE?Math.max(1,Math.ceil((MODE==="heat"?3:13)/rowPx)):1,rK=rs*KK;
+  curK=KK;curMode=MODE;
+  let mxc=1,mxt=1;const AG=[];
+  if(MODE)for(let i=a;i<=z;i++){const g=agg(B[i],KK);AG[i]=g;g.r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1]);mxt=Math.max(mxt,c[0]+c[1])})}
   S={x0,Wp,mainH,pHi,pLo,n};
   ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textBaseline="middle";
 
@@ -214,25 +230,40 @@ function draw(){
 
   ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
   for(let i=a;i<=z;i++){
-    const b=B[i],cl=x0+i*colW,cx=cl+colW/2,r=b.r,cnt=r.length,lw=b.lo;
-    let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});
-    if(showNum){
-      r.forEach((c,j)=>{const yt=Y((lw+j+1)*rs),yb=Y((lw+j)*rs),h=yb-yt-1;
-        if(c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.05+.3*c[0]/mxc})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
-        if(c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.04+.24*c[1]/mxc})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}});
-      if(poc>=0){const yt=Y((lw+poc+1)*rs),yb=Y((lw+poc)*rs);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(cl+3.5,yt+.5,colW-7,yb-yt-1)}
+    const b=B[i],cl=x0+i*colW,cx=cl+colW/2,g=AG[i],r=g?g.r:[],cnt=r.length;
+    let cxc=cx,hw=VIEW==="fp"?(MODE==="heat"&&colW<30?1:MODE==="delta"?2:3):Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;
+    if(MODE){
+      let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});
+      const xa=MODE==="full"?cl+4:MODE==="delta"?cl+12:cl+2,xw=MODE==="full"?colW-8:MODE==="delta"?colW-14:colW-4;
+      if(MODE==="delta")cxc=cl+6;
+      r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1];
+        if(MODE==="full"){
+          if(c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.05+.3*c[0]/mxc})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
+          if(c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.04+.24*c[1]/mxc})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
+        }else if(tot>0){
+          const al=.08+.62*tot/mxt;ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h);
+          if(MODE==="heat"){const[sI,bI]=imb(r,j);ctx.fillStyle="#fff";if(sI)ctx.fillRect(xa,yt+.5,1,h);if(bI)ctx.fillRect(xa+xw-1,yt+.5,1,h)}
+        }});
+      if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
     }
     const col="#fff",up=b.c>=b.o,yO=Y(b.o),yC=Y(b.c);
-    ctx.fillStyle=col;ctx.fillRect(Math.round(cx),Y(b.h),1,Y(b.l)-Y(b.h)+1);
-    const hw=VIEW==="fp"?3:Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up)ctx.fillRect(Math.round(cx)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cx)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cx)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
-    if(showNum)r.forEach((c,j)=>{
-      const yc=(Y((lw+j+1)*rs)+Y((lw+j)*rs))/2,bI=j>0&&c[1]>=IMBMIN&&c[1]>=IMB*r[j-1][0],sI=j<cnt-1&&c[0]>=IMBMIN&&c[0]>=IMB*r[j+1][1];
-      if(c[0]>0){ctx.font=(sI?"700 ":"")+"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=sI?T.se:T.tx;ctx.textAlign="right";ctx.fillText(f0(c[0]),cx-8,yc)}
-      if(c[1]>0){ctx.font=(bI?"700 ":"")+"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=bI?T.bu:T.tx;ctx.textAlign="left";ctx.fillText(f0(c[1]),cx+8,yc)}
+    ctx.fillStyle=col;ctx.fillRect(Math.round(cxc),Y(b.h),1,Y(b.l)-Y(b.h)+1);
+    const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up)ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cxc)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
+    const F11="11px -apple-system,'Trebuchet MS',sans-serif",F11B="700 11px -apple-system,'Trebuchet MS',sans-serif";
+    if(MODE==="full")r.forEach((c,j)=>{
+      const yc=(Y((g.m+j+1)*rK)+Y((g.m+j)*rK))/2,[sI,bI]=imb(r,j),mw=colW/2-10;
+      if(c[0]>0){ctx.font=sI?F11B:F11;ctx.fillStyle=sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
+      if(c[1]>0){ctx.font=bI?F11B:F11;ctx.fillStyle=bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
     });
-    ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textAlign="center";
-    if(VIEW==="fp"){ctx.fillStyle="#fff";ctx.fillText(f0(b.v),cx,(showNum?Y((lw+cnt)*rs):Y(b.h))-9);
-    ctx.fillStyle=b.d>=0?"#fff":"#8c8c8c";ctx.fillText((b.d>=0?"+":"")+f0(b.d),cx,(showNum?Y(lw*rs):Y(b.l))+10)}
+    else if(MODE==="delta"){ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
+      r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<9)return;
+        const d=c[1]-c[0],[sI,bI]=imb(r,j),al=.08+.62*tot/mxt,sg=d>0?"+":"",t=fitTxt(colW-16,sg+f0(d),sg+fk(d));
+        if(t){ctx.font=(sI||bI)?F11B:F11;ctx.fillStyle=(d>=0&&al>.5)?"#000":"#fff";ctx.fillText(t,tx,(yt+yb)/2)}})}
+    ctx.font=F11;ctx.textAlign="center";
+    if(MODE){
+      if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cx,Y((g.m+cnt)*rK)-9)}}
+      if(colW>=30){const sg=b.d>=0?"+":"",t=fitTxt(colW-4,sg+f0(b.d),sg+fk(b.d));if(t){ctx.fillStyle=b.d>=0?"#fff":"#8c8c8c";ctx.fillText(t,cx,Y(g.m*rK)+10)}}
+    }
   }
   if(VIEW==="bub")drawBubbles(B,a,z,rs,Y,x0);
   /* last price line */
@@ -251,12 +282,12 @@ function draw(){
   /* delta table */
   const ty=mainH+AXH+1,val=(k,row)=>[B[k].d,B[k].mx,B[k].mn,C[k][0],B[k].v,C[k][1]][row];
   const mx=[0,0,0,0,0,0];for(let k=a;k<=z;k++)for(let r=0;r<6;r++)mx[r]=Math.max(mx[r],Math.abs(val(k,r)));
-  ctx.save();ctx.beginPath();ctx.rect(L,ty,Wp,TH);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(L,ty,Wp,TH);ctx.clip();ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";
   for(let k=a;k<=z;k++)for(let r=0;r<6;r++){
     const v=val(k,r),t=mx[r]?Math.abs(v)/mx[r]:0,cl=x0+k*colW,y=ty+r*ROWH;
     const bri=t*.9;ctx.fillStyle=r===4?mix([17,17,17],[80,80,80],bri):v>=0?mix([17,17,17],[235,235,235],bri):mix([17,17,17],[120,120,120],bri);const dk=r!==4&&v>=0&&bri>.5;
     ctx.fillRect(cl+1,y+1,colW-1,ROWH-1);ctx.fillStyle=dk?"#000":"#fff";ctx.textAlign="center";
-    ctx.fillText(r===5?v.toFixed(2)+"%":f0(v),cl+colW/2,y+ROWH/2+.5)}
+    if(colW>=36){const t=fitTxt(colW-3,r===5?v.toFixed(2)+"%":f0(v),r===5?v.toFixed(1):fk(v));if(t)ctx.fillText(t,cl+colW/2,y+ROWH/2+.5)}}
   ctx.restore();
   ctx.fillStyle=T.bg;ctx.fillRect(0,ty,L,TH);ctx.fillRect(L+Wp,ty,R,TH);ctx.textAlign="left";ctx.fillStyle=T.mu;
   TBL.forEach((nm,r)=>ctx.fillText(nm,8,ty+r*ROWH+ROWH/2+.5));
@@ -272,12 +303,17 @@ function draw(){
       const tl=fmtT(B[i].t,true),tw=ctx.measureText(tl).width+14;ctx.fillStyle="#262626";ctx.fillRect(cx-tw/2,mainH+3,tw,AXH-6);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(tl,cx,mainH+AXH/2+1);
     }
     if(mouse.y<mainH){const p=pHi-mouse.y/mainH*(pHi-pLo);ctx.fillStyle="#262626";ctx.fillRect(L+Wp,mouse.y-10,R,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(p.toFixed(D.digits),L+Wp+8,mouse.y)}
+    if(MODE&&mouse.y<mainH&&i>=0&&i<n&&AG[i]){
+      const g=AG[i],p=pHi-mouse.y/mainH*(pHi-pLo),m=Math.floor(p/rK+1e-9),c=g.r[m-g.m];
+      if(c){const f=v=>+v.toFixed(D.digits),d=c[1]-c[0],t=f(m*rK)+" - "+f((m+1)*rK)+"   Sell "+f0(c[0])+"   Buy "+f0(c[1])+"   \u0394 "+(d>0?"+":"")+f0(d);
+        ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";const w=ctx.measureText(t).width+14;let bx=mouse.x+14;if(bx+w>L+Wp)bx=mouse.x-14-w;const by=Math.max(4,Math.min(mainH-26,mouse.y-32));
+        ctx.fillStyle="#262626";ctx.fillRect(bx,by,w,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(t,bx+7,by+10)}}
   }
   legend(hi_);
 }
 function legend(i){
-  const b=D.bars[i],c=b.c>=b.o?"up":"dn",d=D.digits;
-  $("leg").innerHTML=`<b></b><span><span class=l>O</span> <span class=${c}>${b.o.toFixed(d)}</span> <span class=l>H</span> <span class=${c}>${b.h.toFixed(d)}</span> <span class=l>L</span> <span class=${c}>${b.l.toFixed(d)}</span> <span class=l>C</span> <span class=${c}>${b.c.toFixed(d)}</span></span><span><span class=l>Vol</span> ${f0(b.v)} <span class=l>&Delta;</span> <span class=${b.d>=0?"up":"dn"}>${b.d>=0?"+":""}${f0(b.d)}</span></span>`;
+  const ex=curMode?`<span><span class=l>Row</span> ${+(D.rs*curK).toFixed(D.digits)}${curK>1?" (merged x"+curK+")":""} <span class=l>&middot;</span> ${{full:"Sell x Buy",delta:"&Delta; per row",heat:"Heat map"}[curMode]}</span>`:"";const b=D.bars[i],c=b.c>=b.o?"up":"dn",d=D.digits;
+  $("leg").innerHTML=`<b></b><span><span class=l>O</span> <span class=${c}>${b.o.toFixed(d)}</span> <span class=l>H</span> <span class=${c}>${b.h.toFixed(d)}</span> <span class=l>L</span> <span class=${c}>${b.l.toFixed(d)}</span> <span class=l>C</span> <span class=${c}>${b.c.toFixed(d)}</span></span><span><span class=l>Vol</span> ${f0(b.v)} <span class=l>&Delta;</span> <span class=${b.d>=0?"up":"dn"}>${b.d>=0?"+":""}${f0(b.d)}</span></span>${ex}`;
   $("leg").firstChild.textContent=D.sym;
 }
 
