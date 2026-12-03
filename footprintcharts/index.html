@@ -201,6 +201,11 @@ function agg(b,k){const r=b.r;if(k<=1)return{m:b.lo,r:r};
   for(let j=0;j<r.length;j++){const o=out[Math.floor((b.lo+j)/k)-m0];o[0]+=r[j][0];o[1]+=r[j][1]}
   return{m:m0,r:out}}
 const imb=(r,j)=>[j<r.length-1&&r[j][0]>=IMBMIN&&r[j][0]>=IMB*r[j+1][1],j>0&&r[j][1]>=IMBMIN&&r[j][1]>=IMB*r[j-1][0]];
+/* value area of one candle's rows: [poc, low row, high row] holding 68% of the volume, grown outwards from the point of control */
+function vaOf(r){let poc=-1,best=0,tot=0;r.forEach((c,j)=>{const t=c[0]+c[1];tot+=t;if(t>best){best=t;poc=j}});
+  if(poc<0)return[-1,0,-1];let lo=poc,hi=poc,sum=best;const tt=j=>j>=0&&j<r.length?r[j][0]+r[j][1]:-1;
+  while(sum<tot*.68){const u=tt(hi+1),d=tt(lo-1);if(u<0&&d<0)break;if(u>=d){hi++;sum+=u}else{lo--;sum+=d}}
+  return[poc,lo,hi]}
 function draw(){
   if(!D||!W)return;
   TH=TOPEN?TH6:0;$("tt").style.bottom=(TH+2)+"px";
@@ -242,7 +247,8 @@ function draw(){
     for(let i=a;i<=z;i++){const g=(MODE&&AG[i])||agg(B[i],hk);AH[i]=g;g.r.forEach(c=>{const m=Math.abs(c[1]-c[0]);if(m>0)HV.push(m);mxh=Math.max(mxh,m)})}
     if(HV.length){HV.sort((p,q)=>p-q);href=Math.max(1e-9,HV[Math.min(HV.length-1,Math.floor(HV.length*.9))])}
     for(let i=a;i<=z&&mxh>0;i++){const g=AH[i],cl=x0+i*colW;
-      g.r.forEach((c,j)=>{const d=c[1]-c[0],al=hAl(d);if(!al)return;const yt=Y((g.m+j+1)*rH),yb=Y((g.m+j)*rH);
+      const va=vaOf(g.r);
+      g.r.forEach((c,j)=>{const d=c[1]-c[0],al=hAl(d);if(!al||j<va[1]||j>va[2])return;const yt=Y((g.m+j+1)*rH),yb=Y((g.m+j)*rH);
         ctx.fillStyle=`rgba(${d>=0?"0,200,0":"255,64,64"},${al.toFixed(3)})`;ctx.fillRect(cl+1,yt,colW-2,Math.max(1,yb-yt-1))})}
   }
   for(let i=a;i<=z;i++){
@@ -271,15 +277,15 @@ function draw(){
       });
     }
     if(MODE&&MODE!=="prof"){
-      let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});
+      let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});const va=vaOf(r);
       const xa=MODE==="full"?cl+4:MODE==="delta"?cl+12:cl+2,xw=MODE==="full"?colW-8:MODE==="delta"?colW-14:colW-4;
       if(MODE==="delta")cxc=cl+6;
-      r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1];
+      r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1],iv=j>=va[1]&&j<=va[2];
         if(MODE==="full"){
-          if(!HT&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.12+.6*Math.sqrt(c[0]/mxc)})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
-          if(!HT&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.1+.55*Math.sqrt(c[1]/mxc)})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
+          if(!HT&&iv&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.12+.6*Math.sqrt(c[0]/mxc)})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
+          if(!HT&&iv&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.1+.55*Math.sqrt(c[1]/mxc)})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
         }else if(tot>0){
-          if(!HT){const al=.15+.8*Math.sqrt(tot/mxt);ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
+          if(!HT&&iv){const al=.15+.8*Math.sqrt(tot/mxt);ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
           if(MODE==="heat"){const[sI,bI]=imb(r,j);ctx.fillStyle="#fff";if(sI)ctx.fillRect(xa,yt+.5,1,h);if(bI)ctx.fillRect(xa+xw-1,yt+.5,1,h)}
         }});
       if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
@@ -293,10 +299,10 @@ function draw(){
       if(c[0]>0){ctx.font=sI?FRB:FR;ctx.fillStyle=HT?"#fff":sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
       if(c[1]>0){ctx.font=bI?FRB:FR;ctx.fillStyle=HT?"#fff":bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
     });
-    else if(MODE==="delta"){ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
+    else if(MODE==="delta"){const vd=vaOf(r);ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
       r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<8)return;
         const d=c[1]-c[0],[sI,bI]=imb(r,j),al=.08+.62*tot/mxt,sg=d>0?"+":"",t=fitTxt(colW-16,sg+f0(d),sg+fk(d));
-        if(t){ctx.font=(sI||bI)?FRB:FR;ctx.fillStyle=HT?((d>0&&hAl(d)>.6)?"#000":"#fff"):((d>=0&&al>.5)?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
+        if(t){ctx.font=(sI||bI)?FRB:FR;ctx.fillStyle=HT?((d>0&&hAl(d)>.6&&j>=vd[1]&&j<=vd[2])?"#000":"#fff"):((d>=0&&al>.5&&j>=vd[1]&&j<=vd[2])?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
     ctx.font=F11;ctx.textAlign="center";
     if(MODE==="prof"){
       if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cxc,Y(b.h)-9)}}
