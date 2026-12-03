@@ -38,6 +38,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-sys
 .btn.on{background:#fff;color:#000}
 @media(max-width:700px){#side{position:absolute;right:0;top:0;bottom:0;z-index:5}}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tray{position:absolute;left:6px;bottom:2px;z-index:5;height:22px;padding:0 9px;border:0;border-radius:4px;background:#1c1c1c;color:#cfcfcf;font:600 11px system-ui;cursor:pointer;white-space:nowrap}.tray:hover{background:#2c2c2c;color:#fff}
 #leg{position:absolute;left:92px;top:8px;font:12px/1.5 -apple-system,"Trebuchet MS",sans-serif;pointer-events:none;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
 #leg b{font-size:14px;color:#fff;font-weight:600}
 #leg .l{color:var(--mu)}
@@ -60,10 +61,11 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
 <div class="tb2">
   <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="prof">Profile</button><button class="tfb" data-v="bub">Bubbles</button></div>
   <button class="btn" id="ld" title="Show or hide the ladder">Ladder</button>
+  <button class="btn" id="rw" title="Row density: how finely price rows are split">Rows</button>
   <button class="btn" id="ht" title="Delta heat map behind the candles: green = net buying, red = net selling">Heat</button>
   <div id="bo"><div class="seg" id="bm"><button class="tfb" data-m="basic">Basic</button><button class="tfb" data-m="depth">In-Depth</button><button class="tfb" data-m="wicks">Wicks</button></div><button class="btn" id="sz" title="Size bubbles by delta or by volume"></button></div>
 </div>
-<div id="area"><div id="wrap"><canvas id="cv"></canvas><div id="leg"></div><div id="msg">Loading&hellip;</div></div><div id="side"><canvas id="lc"></canvas></div></div>
+<div id="area"><div id="wrap"><canvas id="cv"></canvas><button id="tt" class="tray" title="Show or hide the delta table"></button><div id="leg"></div><div id="msg">Loading&hellip;</div></div><div id="side"><canvas id="lc"></canvas></div></div>
 <footer>
   <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Zooming changes how much is drawn, not what the numbers mean: wide columns show sell x buy in every row, medium columns show the delta (buy minus sell) per row, and narrow columns show heat cells (white = net buying, grey = net selling, brighter = more volume). If rows become too short to read they are merged into taller price bands, so the totals stay correct, and the Row figure above the chart tells you the band size. Hover or tap a row for its exact sell, buy and delta. Heat: behind every candle each price level is shaded green for net buying and red for net selling, brighter for a bigger delta; the Heat button switches it on or off. Tap a bar for details. Ladder: one row per candle, newest at the top, showing the close, sell volume, a delta bar and buy volume; a coloured edge marks a 3:1 imbalance, brighter when it repeats on 2 or more candles in a row. The countdown under the price shows the time left in the current candle. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
   <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
@@ -77,7 +79,7 @@ let VIEW=ls("fp_view","fp",["fp","bub","prof"]),BM=ls("fp_bm","depth",["basic","
 const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
 let LD=ls("fp_ld","0",["0","1"])==="1",OFF=null,HT=ls("fp_ht","1",["0","1"])==="1";
 let vm=false,vz=1,vo=0;
-let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH=6*ROWH,IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
+let TOPEN=ls("fp_tb","1",["0","1"])==="1",RMIN=+ls("fp_rm","13",["13","9","5"]);let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH6=6*ROWH;let TH=TH6;const IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
 const f0=v=>Math.round(v).toLocaleString("en-US");
@@ -201,6 +203,7 @@ function agg(b,k){const r=b.r;if(k<=1)return{m:b.lo,r:r};
 const imb=(r,j)=>[j<r.length-1&&r[j][0]>=IMBMIN&&r[j][0]>=IMB*r[j+1][1],j>0&&r[j][1]>=IMBMIN&&r[j][1]>=IMB*r[j-1][0]];
 function draw(){
   if(!D||!W)return;
+  TH=TOPEN?TH6:0;$("tt").style.bottom=(TH+2)+"px";
   const B=D.bars,n=B.length,rs=D.rs,Wp=W-L-R,mainH=H-AXH-TH-1;
   clamp();const x0=L+Wp-n*colW+shift;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
@@ -212,7 +215,7 @@ function draw(){
   if(vm){const c=(pLo+pHi)/2+vo,h=(pHi-pLo)/2/vz;pLo=c-h;pHi=c+h}
   const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo);
   /* level of detail: wide column = sell x buy, medium = delta per row, narrow = heat cells; short rows are merged into taller bands */
-  const MODE=VIEW==="prof"?"prof":VIEW!=="fp"?"":colW>=88?"full":colW>=44?"delta":"heat",KK=MODE?Math.max(1,Math.ceil((MODE==="heat"?3:MODE==="prof"?12:13)/rowPx)):1,rK=rs*KK;
+  const MODE=VIEW==="prof"?"prof":VIEW!=="fp"?"":colW>=88?"full":colW>=44?"delta":"heat",KK=MODE?Math.max(1,Math.ceil((MODE==="heat"?3:RMIN)/rowPx)):1,rK=rs*KK;
   curK=KK;curMode=MODE;
   let mxc=1,mxt=1;const AG=[];
   if(MODE)for(let i=a;i<=z;i++){const g=agg(B[i],KK);AG[i]=g;g.r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1]);mxt=Math.max(mxt,c[0]+c[1])})}
@@ -245,6 +248,7 @@ function draw(){
   for(let i=a;i<=z;i++){
     const b=B[i],cl=x0+i*colW,cx=cl+colW/2,g=AG[i],r=g?g.r:[],cnt=r.length;
     let cxc=cx,hw=MODE==="prof"?4:VIEW==="fp"?(MODE==="heat"&&colW<30?1:MODE==="delta"?2:3):Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;
+    const rwH=rowPx*KK,fsz=Math.max(7,Math.min(11,Math.floor(rwH-3))),FR=fsz+"px -apple-system,'Trebuchet MS',sans-serif",FRB="700 "+FR,showT=rwH>=9;
     if(MODE==="prof"){
       cxc=cl+Math.round(colW*.52);
       const xl=cl+3,maxL=Math.max(8,cxc-hw-3-xl);let pocJ=-1,best=0,mxr=0;
@@ -262,7 +266,7 @@ function draw(){
           else ctx.fillStyle=mix([0,62,0],[30,185,40],Math.pow((q-.3)/.7,.8));
           ctx.fillRect(cxc-hw-3-len,yt+.5,len,h)}
         if(colW>=62){const tx=cxc+hw+5,tw=cl+colW-2-tx,[sI,bI]=imb(r,j);
-          if(tw>14&&h>=9){ctx.font=(sI||bI)?"700 11px -apple-system,'Trebuchet MS',sans-serif":"11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=j===pocJ?"#fff":"#4aa3ff";ctx.textAlign="left";
+          if(tw>14&&showT){ctx.font=(sI||bI)?FRB:FR;ctx.fillStyle=j===pocJ?"#fff":"#4aa3ff";ctx.textAlign="left";
             const tt=fitTxt(tw,f0(t),fk(t));if(tt)ctx.fillText(tt,tx,(yt+yb)/2)}}
       });
     }
@@ -284,15 +288,15 @@ function draw(){
     ctx.fillStyle=col;ctx.fillRect(Math.round(cxc),Y(b.h),1,Y(b.l)-Y(b.h)+1);
     const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up||MODE==="prof")ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cxc)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
     const F11="11px -apple-system,'Trebuchet MS',sans-serif",F11B="700 11px -apple-system,'Trebuchet MS',sans-serif";
-    if(MODE==="full")r.forEach((c,j)=>{
+    if(MODE==="full"&&showT)r.forEach((c,j)=>{
       const yc=(Y((g.m+j+1)*rK)+Y((g.m+j)*rK))/2,[sI,bI]=imb(r,j),mw=colW/2-10;
-      if(c[0]>0){ctx.font=sI?F11B:F11;ctx.fillStyle=HT?"#fff":sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
-      if(c[1]>0){ctx.font=bI?F11B:F11;ctx.fillStyle=HT?"#fff":bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
+      if(c[0]>0){ctx.font=sI?FRB:FR;ctx.fillStyle=HT?"#fff":sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
+      if(c[1]>0){ctx.font=bI?FRB:FR;ctx.fillStyle=HT?"#fff":bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
     });
     else if(MODE==="delta"){ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
-      r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<9)return;
+      r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<8)return;
         const d=c[1]-c[0],[sI,bI]=imb(r,j),al=.08+.62*tot/mxt,sg=d>0?"+":"",t=fitTxt(colW-16,sg+f0(d),sg+fk(d));
-        if(t){ctx.font=(sI||bI)?F11B:F11;ctx.fillStyle=HT?((d>0&&hAl(d)>.6)?"#000":"#fff"):((d>=0&&al>.5)?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
+        if(t){ctx.font=(sI||bI)?FRB:FR;ctx.fillStyle=HT?((d>0&&hAl(d)>.6)?"#000":"#fff"):((d>=0&&al>.5)?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
     ctx.font=F11;ctx.textAlign="center";
     if(MODE==="prof"){
       if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cxc,Y(b.h)-9)}}
@@ -386,12 +390,15 @@ function ui(){
   $("bo").style.display=VIEW==="bub"?"flex":"none";
   $("sz").style.display=BM==="basic"?"none":"";
   $("sz").textContent=SZ==="vol"?"Size: Volume":"Size: Delta";
+  $("tt").textContent=(TOPEN?"\u25BC":"\u25B2")+" Table";$("rw").textContent="Rows: "+({"13":"Auto","9":"More","5":"Max"})[RMIN];
   $("ld").classList.toggle("on",LD);$("ht").classList.toggle("on",HT);$("side").style.display=LD?"block":"none";
 }
 $("vw").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v||v===VIEW)return;VIEW=v;sv("fp_view",v);ui();draw()});
 $("bm").addEventListener("click",e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m||m===BM)return;BM=m;sv("fp_bm",m);ui();draw()});
 $("sz").onclick=()=>{SZ=SZ==="vol"?"delta":"vol";sv("fp_sz",SZ);ui();draw()};
 $("ld").onclick=()=>{LD=!LD;sv("fp_ld",LD?"1":"0");ui();lsize()};
+$("tt").onclick=()=>{TOPEN=!TOPEN;sv("fp_tb",TOPEN?"1":"0");ui();draw()};
+$("rw").onclick=()=>{RMIN=RMIN===13?9:RMIN===9?5:13;sv("fp_rm",String(RMIN));ui();draw()};
 $("ht").onclick=()=>{HT=!HT;sv("fp_ht",HT?"1":"0");ui();draw()};
 ui();
 new ResizeObserver(size).observe($("wrap"));
