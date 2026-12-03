@@ -36,6 +36,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-sys
 #side{display:none;flex:none;width:282px;max-width:100%;height:100%;border-left:1px solid var(--ln);background:#000;position:relative}
 #side canvas{position:absolute;inset:0;width:100%;height:100%}
 .btn.on{background:#fff;color:#000}
+.btn.amber{background:#000;color:#ff9900;box-shadow:inset 0 0 0 1px #ff9900}.btn.amber.on{background:#ff9900;color:#000}
 @media(max-width:700px){#side{position:absolute;right:0;top:0;bottom:0;z-index:5}}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .tray{position:absolute;left:6px;bottom:2px;z-index:5;height:22px;padding:0 9px;border:0;border-radius:4px;background:#1c1c1c;color:#cfcfcf;font:600 11px system-ui;cursor:pointer;white-space:nowrap}.tray:hover{background:#2c2c2c;color:#fff}
@@ -62,6 +63,7 @@ footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
   <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="prof">Profile</button><button class="tfb" data-v="bub">Bubbles</button></div>
   <button class="btn" id="ld" title="Show or hide the ladder">Ladder</button>
   <button class="btn" id="rw" title="Row density: how finely price rows are split">Rows</button>
+  <button class="btn amber" id="ex" title="Show or hide your trade executions (open, pending and closed)">EXEC</button>
   <button class="btn" id="ht" title="Delta heat map behind the candles: green = net buying, red = net selling">Heat</button>
   <div id="bo"><div class="seg" id="bm"><button class="tfb" data-m="basic">Basic</button><button class="tfb" data-m="depth">In-Depth</button><button class="tfb" data-m="wicks">Wicks</button></div><button class="btn" id="sz" title="Size bubbles by delta or by volume"></button></div>
 </div>
@@ -79,7 +81,7 @@ let VIEW=ls("fp_view","fp",["fp","bub","prof"]),BM=ls("fp_bm","depth",["basic","
 const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
 let LD=ls("fp_ld","0",["0","1"])==="1",OFF=null,HT=ls("fp_ht","1",["0","1"])==="1";
 let vm=false,vz=1,vo=0;
-let TOPEN=ls("fp_tb","1",["0","1"])==="1",RMIN=+ls("fp_rm","13",["13","9","5"]);let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH6=6*ROWH;let TH=TH6;const IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
+let EXV=ls("fp_ex","1",["0","1"])==="1",EX=null;let TOPEN=ls("fp_tb","1",["0","1"])==="1",RMIN=+ls("fp_rm","13",["13","9","5"]);let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH6=6*ROWH;let TH=TH6;const IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
 const f0=v=>Math.round(v).toLocaleString("en-US");
@@ -98,7 +100,7 @@ $("tfs").addEventListener("click",e=>{const t=e.target.dataset&&e.target.dataset
   [...$("tfs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===TF));$("msg").style.display="flex";$("msg").textContent="Loading "+t+"…";tick()});
 async function load(){
   if(!TF)throw 0;
-  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=in.(live_${TF},live_${TF}_b${ids[0]&&ids[0]!==TF?",live_"+ids[0]+"_b":""})&select=id,data,updated_at`,{cache:"no-store",headers:HD});
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=in.(live_${TF},live_${TF}_b${ids[0]&&ids[0]!==TF?",live_"+ids[0]+"_b":""},live_EXEC)&select=id,data,updated_at`,{cache:"no-store",headers:HD});
   if(!r.ok)throw 0;const rows=await r.json();
   const h=rows.find(x=>x.id==="live_"+TF),l=rows.find(x=>x.id==="live_"+TF+"_b"),base=h||l;
   if(!base||!base.data||!base.data.bars||!base.data.bars.length)throw 0;
@@ -107,7 +109,8 @@ async function load(){
   const d={...base.data,bars:base.data.bars.slice()};
   if(h&&l&&l.data&&l.data.bars&&l.data.bars.length&&l.data.rs===d.rs){const nb=l.data.bars[0],last=d.bars[d.bars.length-1];
     if(nb.t===last.t)d.bars[d.bars.length-1]=nb;else if(nb.t>last.t)d.bars.push(nb)}
-  return{d,u:Math.max(...rows.map(x=>new Date(x.updated_at).getTime()))};
+  const exr=rows.find(x=>x.id==="live_EXEC");
+  return{d,u:Math.max(...rows.map(x=>new Date(x.updated_at).getTime())),ex:exr&&exr.data||null};
 }
 const defCol=()=>Math.max(90,Math.min(150,Math.floor((W-L-R)/(W<640?3:9))));
 function size(){const w=$("wrap");dpr=window.devicePixelRatio||1;W=w.clientWidth;H=w.clientHeight;L=W<640?54:76;R=W<640?58:72;TBL=W<640?TBL_S:TBL_L;cv.width=W*dpr;cv.height=H*dpr;draw()}
@@ -206,6 +209,31 @@ function vaOf(r){let poc=-1,best=0,tot=0;r.forEach((c,j)=>{const t=c[0]+c[1];tot
   if(poc<0)return[-1,0,-1];let lo=poc,hi=poc,sum=best;const tt=j=>j>=0&&j<r.length?r[j][0]+r[j][1]:-1;
   while(sum<tot*.68){const u=tt(hi+1),d=tt(lo-1);if(u<0&&d<0)break;if(u>=d){hi++;sum+=u}else{lo--;sum+=d}}
   return[poc,lo,hi]}
+/* executions: your open positions, pending orders and closed trades, drawn like the ExecutionMarks indicator */
+function exBar(B,t){let lo=0,hi=B.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(B[m].t<=t){r=m;lo=m+1}else hi=m-1}return r}
+function drawExec(B,x0,Y,Wp,mainH){
+  if(!EXV||!EX||(EX.sym&&D.sym&&EX.sym!==D.sym))return;
+  const BU="rgb(41,98,255)",SE="rgb(242,54,69)",TX="#c8c8c8",dg=D.digits,dc=d=>d>0?BU:SE,fv=v=>String(+(+v).toFixed(2)),fp=v=>(+v).toFixed(dg),
+    px=t=>{const i=exBar(B,t);return i<0?null:x0+i*colW+colW/2},xr=L+Wp,
+    arrow=(x,y,d)=>{ctx.fillStyle=dc(d);ctx.beginPath();if(d>0){ctx.moveTo(x,y);ctx.lineTo(x-6,y+11);ctx.lineTo(x+6,y+11)}else{ctx.moveTo(x,y);ctx.lineTo(x-6,y-11);ctx.lineTo(x+6,y-11)}ctx.closePath();ctx.fill()},
+    label=(x,y,d,t)=>{ctx.font="10px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=TX;ctx.textAlign="center";ctx.textBaseline=d>0?"top":"bottom";ctx.fillText(t,x,d>0?y+14:y-14);ctx.textBaseline="middle"},
+    line=(x1,y1,x2,y2,c,dash)=>{ctx.strokeStyle=c;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])},
+    vis=(x,y)=>x!==null&&x>L-30&&x<xr+30&&y>-20&&y<mainH+20;
+  ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
+  (EX.c||[]).forEach(e=>{const y2=Y(e.p),x2=px(e.t),c=dc(e.d);
+    if(e.et){const x1=px(e.et),y1=Y(e.ep);
+      if(x1!==null&&x2!==null)line(x1,y1,x2,y2,c,[2,3]);
+      if(!e.op&&vis(x1,y1)){arrow(x1,y1,e.d);label(x1,y1,e.d,(e.d>0?"Buy ":"Sell ")+fv(e.v)+" @ "+fp(e.ep))}}
+    if(vis(x2,y2)){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-10,y2-5);ctx.lineTo(x2-10,y2+5);ctx.closePath();ctx.fill();
+      ctx.font="10px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=TX;ctx.textAlign="left";ctx.fillText("Close "+fv(e.v)+" @ "+fp(e.p)+"  "+(e.pl>=0?"+":"")+(+e.pl).toFixed(2),x2+4,y2)}});
+  (EX.p||[]).forEach(e=>{const y=Y(e.p),x1=px(e.t),c=dc(e.d);if(y<-20||y>mainH+20)return;
+    line(x1===null?L:x1,y,xr,y,c,[6,4]);
+    ctx.font="10px -apple-system,'Trebuchet MS',sans-serif";ctx.fillStyle=c;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText(e.ty+" "+fv(e.v)+" @ "+fp(e.p),xr-6,y-3);ctx.textBaseline="middle"});
+  (EX.o||[]).forEach(e=>{const y=Y(e.p),x=px(e.t);if(y<-20||y>mainH+20)return;
+    line(x===null?L:x,y,xr,y,dc(e.d),[2,3]);
+    if(vis(x,y)){arrow(x,y,e.d);label(x,y,e.d,(e.d>0?"Buy ":"Sell ")+fv(e.v)+" @ "+fp(e.p))}});
+  ctx.restore();
+}
 function draw(){
   if(!D||!W)return;
   TH=TOPEN?TH6:0;$("tt").style.bottom=(TH+2)+"px";
@@ -277,18 +305,21 @@ function draw(){
       });
     }
     if(MODE&&MODE!=="prof"){
-      let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});const va=vaOf(r);
+      let poc=-1,best=0;r.forEach((c,j)=>{if(c[0]+c[1]>best){best=c[0]+c[1];poc=j}});const va=vaOf(r);let mxs=1;r.forEach(c=>{mxs=Math.max(mxs,c[0],c[1])});
       const xa=MODE==="full"?cl+4:MODE==="delta"?cl+12:cl+2,xw=MODE==="full"?colW-8:MODE==="delta"?colW-14:colW-4;
       if(MODE==="delta")cxc=cl+6;
       r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1],iv=j>=va[1]&&j<=va[2];
         if(MODE==="full"){
-          if(!HT&&iv&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.12+.6*Math.sqrt(c[0]/mxc)})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
-          if(!HT&&iv&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.1+.55*Math.sqrt(c[1]/mxc)})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
+          /* volume bars growing out from the candle: sell to the left, buy to the right (same look as the Profile view) */
+          if(!HT){const bw=colW/2-8,bar=(v,left)=>{if(!(v>0))return;const q=v/mxs,len=Math.max(2,Math.round(q*bw)),x=left?cx-4-len:cx+4;
+              if(!iv){ctx.strokeStyle="#2e2e2e";ctx.lineWidth=1;ctx.strokeRect(x+.5,yt+1,len-1,Math.max(0,h-1))}
+              else{ctx.fillStyle=j===poc?"#d08a14":q<.3?mix([48,48,48],[70,78,70],q/.3):mix([0,62,0],[30,185,40],Math.pow((q-.3)/.7,.8));ctx.fillRect(x,yt+.5,len,h)}};
+            bar(c[0],true);bar(c[1],false)}
         }else if(tot>0){
           if(!HT&&iv){const al=.15+.8*Math.sqrt(tot/mxt);ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
           if(MODE==="heat"){const[sI,bI]=imb(r,j);ctx.fillStyle="#fff";if(sI)ctx.fillRect(xa,yt+.5,1,h);if(bI)ctx.fillRect(xa+xw-1,yt+.5,1,h)}
         }});
-      if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
+      if(poc>=0&&MODE!=="full"){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
     }
     const col=MODE==="prof"?(b.c>=b.o?"#10b45a":"#d93a35"):"#fff",up=b.c>=b.o,yO=Y(b.o),yC=Y(b.c);
     ctx.fillStyle=col;ctx.fillRect(Math.round(cxc),Y(b.h),1,Y(b.l)-Y(b.h)+1);
@@ -296,8 +327,8 @@ function draw(){
     const F11="11px -apple-system,'Trebuchet MS',sans-serif",F11B="700 11px -apple-system,'Trebuchet MS',sans-serif";
     if(MODE==="full"&&showT)r.forEach((c,j)=>{
       const yc=(Y((g.m+j+1)*rK)+Y((g.m+j)*rK))/2,[sI,bI]=imb(r,j),mw=colW/2-10;
-      if(c[0]>0){ctx.font=sI?FRB:FR;ctx.fillStyle=HT?"#fff":sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
-      if(c[1]>0){ctx.font=bI?FRB:FR;ctx.fillStyle=HT?"#fff":bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
+      if(c[0]>0){ctx.font=sI?FRB:FR;ctx.fillStyle=HT?"#fff":sI?T.se:"#d6d6d6";ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
+      if(c[1]>0){ctx.font=bI?FRB:FR;ctx.fillStyle=HT?"#fff":bI?T.bu:"#d6d6d6";ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
     });
     else if(MODE==="delta"){const vd=vaOf(r);ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
       r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<8)return;
@@ -313,6 +344,7 @@ function draw(){
     }
   }
   if(VIEW==="bub")drawBubbles(B,a,z,rs,Y,x0);
+  drawExec(B,x0,Y,Wp,mainH);
   /* last price line */
   const lb=B[n-1],ly=Math.round(Y(lb.c))+.5,lc="#fff";
   ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(L,ly);ctx.lineTo(L+Wp,ly);ctx.stroke();ctx.setLineDash([]);
@@ -397,7 +429,7 @@ function ui(){
   $("sz").style.display=BM==="basic"?"none":"";
   $("sz").textContent=SZ==="vol"?"Size: Volume":"Size: Delta";
   $("tt").textContent=(TOPEN?"\u25BC":"\u25B2")+" Table";$("rw").textContent="Rows: "+({"13":"Auto","9":"More","5":"Max"})[RMIN];
-  $("ld").classList.toggle("on",LD);$("ht").classList.toggle("on",HT);$("side").style.display=LD?"block":"none";
+  $("ld").classList.toggle("on",LD);$("ht").classList.toggle("on",HT);$("ex").classList.toggle("on",EXV);$("side").style.display=LD?"block":"none";
 }
 $("vw").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v||v===VIEW)return;VIEW=v;sv("fp_view",v);ui();draw()});
 $("bm").addEventListener("click",e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m||m===BM)return;BM=m;sv("fp_bm",m);ui();draw()});
@@ -405,6 +437,7 @@ $("sz").onclick=()=>{SZ=SZ==="vol"?"delta":"vol";sv("fp_sz",SZ);ui();draw()};
 $("ld").onclick=()=>{LD=!LD;sv("fp_ld",LD?"1":"0");ui();lsize()};
 $("tt").onclick=()=>{TOPEN=!TOPEN;sv("fp_tb",TOPEN?"1":"0");ui();draw()};
 $("rw").onclick=()=>{RMIN=RMIN===13?9:RMIN===9?5:13;sv("fp_rm",String(RMIN));ui();draw()};
+$("ex").onclick=()=>{EXV=!EXV;sv("fp_ex",EXV?"1":"0");ui();draw()};
 $("ht").onclick=()=>{HT=!HT;sv("fp_ht",HT?"1":"0");ui();draw()};
 ui();
 new ResizeObserver(size).observe($("wrap"));
@@ -416,7 +449,7 @@ function status(){
   $("stt").textContent=!upd?"Connecting":ok?"LIVE":"Offline · last "+new Date(upd).toLocaleTimeString("en-ZA",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit"});
 }
 async function tick(){
-  try{const r=await load();upd=r.u;D=r.d;
+  try{const r=await load();upd=r.u;D=r.d;EX=r.ex;
     if(r.u!==lastKey){lastKey=r.u;$("msg").style.display="none";$("sym").textContent=D.sym;
       if(!tick.f){tick.f=1;colW=defCol();shift=0}draw();drawLadder()}
   }catch(e){if(!D)$("msg").textContent="Live data is not available right now. Please check back shortly."}
