@@ -1,412 +1,475 @@
-//+------------------------------------------------------------------+
-//| GIOTRADE_FootprintFeed.mq5  v1.24 - multi-timeframe web feed      |
-//| Attach to ONE chart of the symbol you want online. It sends the   |
-//| timeframes listed in InpTFs so the web page can switch between.   |
-//| History is sent only when a bar closes (plus a slow refresh);     |
-//| the live bar is sent every second, so more bars cost almost nothing|
-//| MT5: Tools > Options > Expert Advisors > Allow WebRequest for     |
-//|      https://ahtjhlspthpakywljmcn.supabase.co                     |
-//|                                                                   |
-//| v1.24: row size steps 1-2-2.5-4-5 (was 1-2-5), and the row size is|
-//|        locked per bar: it only changes on a new bar, after the    |
-//|        same new size is seen on InpRsConfirm bars in a row.       |
-//| v1.23: also sends your executions (open positions, pending orders|
-//|        and closed trades) for the EXEC button on the web page.    |
-//| v1.22: finer price rows. InpTargetRows 30 -> 100, InpFitBars      |
-//|        15 -> 8, MAXROWS 400 -> 800.                               |
-//+------------------------------------------------------------------+
-#property copyright "© 2026, Giotrade Investment Solutions LLC"
-#property version   "1.24"
 
-input string InpUrl        = "https://ahtjhlspthpakywljmcn.supabase.co/rest/v1/rpc/push_footprint";
-input string InpAnonKey    = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE";
-input string InpSecret     = "d5609b2cae84691bbae38926b03d7e5f";
-input string InpTFs        = "M1,M5,M15,M30,H1,H4"; // timeframes sent to the web page
-input int    InpHistBars       = 100;   // bars of history per timeframe (1-200)
-input int    InpFitBars    = 8;     // row size is fitted to the most recent N bars (smaller = finer rows)
-input int    InpTargetRows = 100;   // approx. price rows across those bars (bigger = finer rows)
-input int    InpPushMs     = 1000;  // live-bar push interval
-input int    InpRsConfirm  = 2;     // new bars in a row that must ask for the same new row size before it changes
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Flow Chart | GIOTRADE Group</title>
+<meta name="description" content="Live tick-based footprint (order flow) chart by GIOTRADE Investment Solutions.">
+<link rel="canonical" href="https://giotradegroup.co.za/footprint">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#000;--pn:#111;--ln:#262626;--tx:#e6e6e6;--mu:#8c8c8c;--up:#fff;--dn:#8c8c8c;--bl:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,Ubuntu,sans-serif}
+.tb{height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--bg)}
+.brand{font:700 .72rem/1 system-ui;letter-spacing:.26em;color:#fff;text-decoration:none;white-space:nowrap}
+.brand span{color:var(--mu);font-weight:400}
+.sep{width:1px;height:22px;background:var(--ln)}
+.chip{font-weight:600;color:var(--tx);padding:5px 9px;border-radius:5px;background:var(--pn);white-space:nowrap}
+.chip.m{color:var(--mu);font-weight:500}
+.sp{flex:1}
+.tfs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tfs::-webkit-scrollbar{display:none}
+.tfb{border:0;background:transparent;color:var(--mu);font:600 .8rem system-ui;padding:6px 9px;border-radius:5px;cursor:pointer}
+.tfb:hover{background:var(--pn);color:var(--tx)}.tfb.on{background:#fff;color:#000}
+.pill{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.75rem;padding:5px 10px;border-radius:14px;background:var(--pn);color:var(--mu);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dn)}
+.pill.live{color:var(--up)}.pill.live i{background:var(--up);animation:p 1.6s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+.btn{border:0;background:var(--pn);color:var(--tx);height:30px;min-width:30px;padding:0 9px;border-radius:5px;font:600 .8rem system-ui;cursor:pointer}
+.btn:hover{background:var(--ln)}
+.tb2{height:36px;display:flex;align-items:center;gap:14px;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--bg);overflow-x:auto;scrollbar-width:none}.tb2::-webkit-scrollbar{display:none}
+.seg{display:flex;gap:2px;background:var(--pn);padding:2px;border-radius:6px;flex-shrink:0}.seg .tfb{white-space:nowrap}
+#bo{display:none;align-items:center;gap:10px;flex-shrink:0}
+#sz{white-space:nowrap;height:28px}
+#area{position:relative;display:flex;height:calc(100vh - 84px);height:calc(100dvh - 84px);min-height:420px}
+#wrap{position:relative;flex:1;min-width:0;height:100%;background:var(--bg)}
+#side{display:none;flex:none;width:282px;max-width:100%;height:100%;border-left:1px solid var(--ln);background:#000;position:relative}
+#side canvas{position:absolute;inset:0;width:100%;height:100%}
+.btn.on{background:#fff;color:#000}
+.btn.amber{background:#000;color:#ff9900;box-shadow:inset 0 0 0 1px #ff9900}.btn.amber.on{background:#ff9900;color:#000}
+@media(max-width:700px){#side{position:absolute;right:0;top:0;bottom:0;z-index:5}}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tray{position:absolute;left:6px;bottom:2px;z-index:5;height:22px;padding:0 9px;border:0;border-radius:4px;background:#1c1c1c;color:#cfcfcf;font:600 11px system-ui;cursor:pointer;white-space:nowrap}.tray:hover{background:#2c2c2c;color:#fff}
+#leg{position:absolute;left:92px;top:8px;font:12px/1.5 -apple-system,"Trebuchet MS",sans-serif;pointer-events:none;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+#leg b{font-size:14px;color:#fff;font-weight:600}
+#leg .l{color:var(--mu)}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;padding:20px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+footer{border-top:1px solid var(--ln);padding:18px 16px 40px;color:#777;font-size:.72rem;line-height:1.7}
+footer p{margin:0 0 8px;max-width:960px}footer a{color:#aaa}
+@media(max-width:700px){.hide,.brand,.sep,.sp,#zo,#zi{display:none}.tb{gap:6px;padding:0 8px}.tfs{flex:1;min-width:0}.pill{max-width:118px;overflow:hidden;padding:5px 8px}.btn{min-width:28px;padding:0 8px}#leg{left:8px;top:6px;font-size:11px;gap:8px}#leg b{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="tb">
+  <a class="brand" href="/">GIOTRADE <span>GROUP</span></a><div class="sep hide"></div>
+  <div class="chip" id="sym">&ndash;</div><div class="tfs" id="tfs"></div>
+  <div class="sp"></div>
+  <div class="pill" id="st"><i></i><span id="stt">Connecting</span></div>
+  <button class="btn" id="zo" title="Zoom out">&minus;</button><button class="btn" id="zi" title="Zoom in">+</button>
+  <button class="btn" id="fit" title="Jump to the latest bar">Latest</button><button class="btn hide" id="fs" title="Fullscreen">&#x26F6;</button>
+</div>
+<div class="tb2">
+  <div class="seg" id="vw"><button class="tfb" data-v="fp">Footprint</button><button class="tfb" data-v="prof">Profile</button><button class="tfb" data-v="bub">Bubbles</button></div>
+  <button class="btn" id="ld" title="Show or hide the ladder">Ladder</button>
+  <button class="btn" id="rw" title="Row density: how finely price rows are split">Rows</button>
+  <button class="btn amber" id="ex" title="Show or hide your trade executions (open, pending and closed)">EXEC</button>
+  <button class="btn" id="ht" title="Delta heat map behind the candles: green = net buying, red = net selling">Heat</button>
+  <div id="bo"><div class="seg" id="bm"><button class="tfb" data-m="basic">Basic</button><button class="tfb" data-m="depth">In-Depth</button><button class="tfb" data-m="wicks">Wicks</button></div><button class="btn" id="sz" title="Size bubbles by delta or by volume"></button></div>
+</div>
+<div id="area"><div id="wrap"><canvas id="cv"></canvas><button id="tt" class="tray" title="Show or hide the delta table"></button><div id="leg"></div><div id="msg">Loading&hellip;</div></div><div id="side"><canvas id="lc"></canvas></div></div>
+<footer>
+  <p>Tick-based footprint: volume traded at the bid (sell, left) and at the ask (buy, right) in each price row. Blue = buy imbalance, red = sell imbalance, outlined row = point of control. Bubbles view: delta bubbles on a normal candle chart. Green = buyers in control, red = sellers, a bigger bubble = a bigger delta (or volume). Basic shows one bubble per candle, In-Depth the biggest price levels inside each candle, and Wicks only the levels outside the candle body (absorption view). Drag (or swipe) to scroll back through history, scroll the wheel or pinch to zoom, drag the price axis (or scroll over it) to stretch the chart vertically, then drag the chart up or down to move it; double-click the axis or press Latest to reset. Zooming changes how much is drawn, not what the numbers mean: wide columns show sell x buy in every row, medium columns show the delta (buy minus sell) per row, and narrow columns show heat cells (white = net buying, grey = net selling, brighter = more volume). If rows become too short to read they are merged into taller price bands, so the totals stay correct, and the Row figure above the chart tells you the band size. Hover or tap a row for its exact sell, buy and delta. Heat: behind every candle each price level is shaded green for net buying and red for net selling, brighter for a bigger delta; the Heat button switches it on or off. Tap a bar for details. Ladder: one row per candle, newest at the top, showing the close, sell volume, a delta bar and buy volume; a coloured edge marks a 3:1 imbalance, brighter when it repeats on 2 or more candles in a row. The countdown under the price shows the time left in the current candle. Times are broker server time. Data streams from a live trading terminal and shows only while that terminal is running.</p>
+  <p>Information on this page is general and does not constitute financial, investment, legal or tax advice. Past performance is not indicative of future results. GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
+</footer>
+<script>
+const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",pollMs:1000,staleSec:15};
+const T={bg:"#000000",grid:"#161616",ax:"#262626",tx:"#9a9a9a",mu:"#8c8c8c",up:"#ffffff",dn:"#8c8c8c",bu:"#ffffff",se:"#ffffff",poc:"#ffffff"};
+T.bc="46,160,67";T.sc="200,50,50";
+const ls=(k,d,ok)=>{try{const v=localStorage.getItem(k);return ok.includes(v)?v:d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let VIEW=ls("fp_view","fp",["fp","bub","prof"]),BM=ls("fp_bm","depth",["basic","depth","wicks"]),SZ=ls("fp_sz","delta",["delta","vol"]);
+const BUB={n:3,minShow:.08,major:.5,rMin:3,rMax:28};
+let LD=ls("fp_ld","0",["0","1"])==="1",OFF=null,HT=ls("fp_ht","1",["0","1"])==="1";
+let vm=false,vz=1,vo=0;
+let EXV=ls("fp_ex","1",["0","1"])==="1",EX=null;let TOPEN=ls("fp_tb","1",["0","1"])==="1",RMIN=+ls("fp_rm","13",["13","9","5"]);let L=76,R=72,TBL=[];const AXH=26,ROWH=20,TH6=6*ROWH;let TH=TH6;const IMB=3,IMBMIN=2,TBL_L=["Delta","Max Delta","Min Delta","Cum Delta","Volume","CumD / Vol"],TBL_S=["Delta","Max Δ","Min Δ","Cum Δ","Vol","CumΔ/V"];
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
+let TF=(()=>{try{return localStorage.getItem("fp_tf")||""}catch(e){return""}})(),ids=[],D=null,upd=0,lastKey="",colW=120,shift=0,W=0,H=0,dpr=1,mouse=null,drag=null,S=null;
+const f0=v=>Math.round(v).toLocaleString("en-US");
+const fmtT=(s,full)=>{const d=new Date(s*1000).toISOString();return full?d.slice(5,10).replace("-","/")+" "+d.slice(11,16):d.slice(11,16)};
+const mix=(a,b,t)=>`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(",")})`;
 
-input group    "=== Executions (EXEC button on the web page) ==="
-input bool     InpSendExec     = true;   // send your trade executions to the web page
-input bool     InpShowOpen     = true;   // open positions (entry mark)
-input bool     InpShowPending  = true;   // pending orders (level + label)
-input bool     InpShowClosed   = true;   // closed trades (entry + exit marks)
-input int      InpHistoryDays  = 1;      // days of trade history to send
-input long     InpMagic        = -1;     // magic number filter (-1 = all trades)
-
-#define MAXROWS 800
-#define MAXTF   9
-#define MAXB    200
-
-struct TFState { ENUM_TIMEFRAMES tf; string name; double rs; datetime bar0; int n; bool ok; bool hist; ulong lastHist; double pend; int pendN; string js[MAXB]; };
-TFState g_s[MAXTF];
-int     g_n = 0;
-double  g_buy[MAXROWS], g_sell[MAXROWS];
-double  g_rs = 0;
-string  g_lastExec = "";
-ulong   g_lastExecT = 0;
-int     g_execBad = 0;
-bool    g_execOff = false;
-
-ENUM_TIMEFRAMES ParseTF(const string s)
-{
-   if(s=="M1") return PERIOD_M1;   if(s=="M2") return PERIOD_M2;   if(s=="M3") return PERIOD_M3;
-   if(s=="M4") return PERIOD_M4;   if(s=="M5") return PERIOD_M5;   if(s=="M6") return PERIOD_M6;
-   if(s=="M10") return PERIOD_M10; if(s=="M12") return PERIOD_M12; if(s=="M15") return PERIOD_M15;
-   if(s=="M20") return PERIOD_M20; if(s=="M30") return PERIOD_M30; if(s=="H1") return PERIOD_H1;
-   if(s=="H2") return PERIOD_H2;   if(s=="H3") return PERIOD_H3;   if(s=="H4") return PERIOD_H4;
-   if(s=="H6") return PERIOD_H6;   if(s=="H8") return PERIOD_H8;   if(s=="H12") return PERIOD_H12;
-   if(s=="D1") return PERIOD_D1;
-   return PERIOD_CURRENT;
+const HD={apikey:CFG.key,Authorization:"Bearer "+CFG.key},TFM={M1:1,M2:2,M3:3,M4:4,M5:5,M6:6,M10:10,M12:12,M15:15,M20:20,M30:30,H1:60,H2:120,H3:180,H4:240,H6:360,H8:480,H12:720,D1:1440};
+async function loadIds(){
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=like.live_*&select=id`,{cache:"no-store",headers:HD});
+  if(!r.ok)return;ids=(await r.json()).map(x=>x.id.slice(5)).filter(x=>TFM[x]).sort((a,b)=>(TFM[a]||0)-(TFM[b]||0));
+  if(!ids.includes(TF))TF=ids.includes("M30")?"M30":ids[0]||"";
+  $("tfs").innerHTML=ids.map(t=>`<button class="tfb${t===TF?" on":""}" data-t="${t}">${t}</button>`).join("");
+}
+$("tfs").addEventListener("click",e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t||t===TF)return;
+  TF=t;try{localStorage.setItem("fp_tf",t)}catch(x){}D=null;lastKey="";tick.f=0;shift=0;
+  [...$("tfs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===TF));$("msg").style.display="flex";$("msg").textContent="Loading "+t+"…";tick()});
+async function load(){
+  if(!TF)throw 0;
+  const r=await fetch(`${CFG.url}/rest/v1/footprint_feed?id=in.(live_${TF},live_${TF}_b${ids[0]&&ids[0]!==TF?",live_"+ids[0]+"_b":""},live_EXEC)&select=id,data,updated_at`,{cache:"no-store",headers:HD});
+  if(!r.ok)throw 0;const rows=await r.json();
+  const h=rows.find(x=>x.id==="live_"+TF),l=rows.find(x=>x.id==="live_"+TF+"_b"),base=h||l;
+  if(!base||!base.data||!base.data.bars||!base.data.bars.length)throw 0;
+  const cr=rows.find(x=>x.id==="live_"+(ids[0]||TF)+"_b");
+  if(cr&&cr.data&&cr.data.bars&&cr.data.bars.length){const ct=(TFM[ids[0]||TF]||1)*60;OFF=Math.round((cr.data.bars[0].t-new Date(cr.updated_at).getTime()/1000+ct/2)/1800)*1800}
+  const d={...base.data,bars:base.data.bars.slice()};
+  if(h&&l&&l.data&&l.data.bars&&l.data.bars.length&&l.data.rs===d.rs){const nb=l.data.bars[0],last=d.bars[d.bars.length-1];
+    if(nb.t===last.t)d.bars[d.bars.length-1]=nb;else if(nb.t>last.t)d.bars.push(nb)}
+  const exr=rows.find(x=>x.id==="live_EXEC");
+  return{d,u:Math.max(...rows.map(x=>new Date(x.updated_at).getTime())),ex:exr&&exr.data||null};
+}
+const homeShift=()=>-Math.round(colW*1.3);
+const defCol=()=>Math.max(90,Math.min(150,Math.floor((W-L-R)/(W<640?3:9))));
+function size(){const w=$("wrap");dpr=window.devicePixelRatio||1;W=w.clientWidth;H=w.clientHeight;L=W<640?54:76;R=W<640?58:72;TBL=W<640?TBL_S:TBL_L;cv.width=W*dpr;cv.height=H*dpr;draw()}
+function clamp(){const n=D.bars.length,Wp=W-L-R;shift=Math.max(-colW*2,Math.min(shift,Math.max(0,n*colW-Wp)))}
+function zoom(f,ax){
+  if(!D)return;const n=D.bars.length,Wp=W-L-R,x0=L+Wp-n*colW+shift,p=(ax-x0)/colW;
+  colW=Math.max(14,Math.min(320,colW*f));shift=ax-(L+Wp-n*colW)-p*colW;draw();
 }
 
-long RowIdx(const double p) { return (long)MathFloor(p / g_rs + 1e-9); }
-
-double NiceUp(const double v)
-{
-   if(v <= 1) return 1;
-   double e = MathPow(10.0, MathFloor(MathLog10(v))), f = v / e;
-   double n = (f <= 1.0) ? 1 : (f <= 2.0) ? 2 : (f <= 2.5) ? 2.5 : (f <= 4.0) ? 4 : (f <= 5.0) ? 5 : 10;
-   return MathCeil(n * e);          // always a whole number of ticks
+function cdown(){
+  if(OFF===null||!D||!upd||(Date.now()-upd)/1000>CFG.staleSec)return"";
+  const tf=(TFM[TF]||0)*60,rem=Math.floor(D.bars[D.bars.length-1].t+tf-(Date.now()/1000+OFF));
+  if(!tf||rem<-5||rem>tf)return"";
+  const q=Math.max(0,rem),h=Math.floor(q/3600),m=Math.floor(q%3600/60),sec=q%60,p=v=>String(v).padStart(2,"0");
+  return h?h+":"+p(m)+":"+p(sec):p(m)+":"+p(sec);
 }
 
-string BuildBar(const ENUM_TIMEFRAMES tf, const int b)
-{
-   datetime bt = iTime(_Symbol, tf, b);
-   double o = iOpen(_Symbol, tf, b), h = iHigh(_Symbol, tf, b);
-   double l = iLow(_Symbol, tf, b),  c = iClose(_Symbol, tf, b);
-   long lo = RowIdx(l), hi = RowIdx(h);
-   int cnt = (int)MathMax(1.0, MathMin((double)(hi - lo + 1), (double)MAXROWS));
-   ArrayInitialize(g_buy, 0.0); ArrayInitialize(g_sell, 0.0);
-
-   double vol = 0, run = 0, mx = 0, mn = 0, prev = 0;
-   int dir = 0;
-   MqlTick tk[];
-   ulong from = (ulong)bt * 1000, to = (b > 0) ? (ulong)iTime(_Symbol, tf, b - 1) * 1000 - 1 : 0;
-   int n = CopyTicksRange(_Symbol, tk, COPY_TICKS_ALL, from, to);
-   for(int i = 0; i < n; i++)
-   {
-      uint fl = tk[i].flags;
-      bool trade = ((fl & TICK_FLAG_BUY) != 0 || (fl & TICK_FLAG_SELL) != 0) && tk[i].last > 0;
-      bool bidCh = ((fl & TICK_FLAG_BID) != 0);
-      if(fl != 0 && !trade && !bidCh) continue;
-      double p = trade ? tk[i].last : tk[i].bid;
-      if(p <= 0) continue;
-      double v = 1.0;
-      if(trade) { if(tk[i].volume_real > 0) v = tk[i].volume_real; else if(tk[i].volume > 0) v = (double)tk[i].volume; }
-      int side = 0;
-      if(trade) { if((fl & TICK_FLAG_BUY) != 0) side = 1; else if((fl & TICK_FLAG_SELL) != 0) side = -1; }
-      if(side == 0)
-      {
-         if(prev > 0) { if(p > prev) dir = 1; else if(p < prev) dir = -1; }
-         side = dir;
-      }
-      prev = p;
-      if(side == 0) continue;
-      long r = RowIdx(p) - lo;
-      if(r < 0) r = 0;
-      if(r >= cnt) r = cnt - 1;
-      if(side > 0) { g_buy[(int)r] += v; run += v; } else { g_sell[(int)r] += v; run -= v; }
-      vol += v;
-      if(run > mx) mx = run;
-      if(run < mn) mn = run;
-   }
-   string rows = "";
-   for(int r = 0; r < cnt; r++)
-      rows += (r ? "," : "") + "[" + DoubleToString(g_sell[r], 0) + "," + DoubleToString(g_buy[r], 0) + "]";
-   return StringFormat("{\"t\":%I64d,\"o\":%s,\"h\":%s,\"l\":%s,\"c\":%s,\"lo\":%I64d,\"v\":%s,\"d\":%s,\"mx\":%s,\"mn\":%s,\"r\":[%s]}",
-      (long)bt, DoubleToString(o, _Digits), DoubleToString(h, _Digits), DoubleToString(l, _Digits),
-      DoubleToString(c, _Digits), lo, DoubleToString(vol, 0), DoubleToString(run, 0),
-      DoubleToString(mx, 0), DoubleToString(mn, 0), rows);
+/* ladder: one row per candle, newest at the top: close | sell | delta bar | buy */
+const lcv=$("lc"),lx=lcv.getContext("2d");let lcW=0,lcH=0,lcSet=0;
+function lsize(){if(!LD)return;const r=window.devicePixelRatio||1,sd=$("side");lcW=sd.clientWidth;lcH=sd.clientHeight;lcv.width=lcW*r;lcv.height=lcH*r;drawLadder()}
+function drawLadder(){
+  if(!LD||!D||!lcW||!lcH)return;
+  const r=window.devicePixelRatio||1,B=D.bars,dg=D.digits,HEAD=66,RP=16,GAP=6,F="11px -apple-system,'Trebuchet MS',sans-serif",FB="700 12px -apple-system,'Trebuchet MS',sans-serif";
+  const nb=Math.min(Math.floor((lcH-HEAD-RP)/RP),B.length);if(nb<1)return;
+  const rows=[];let mV=0,mA=0,mC=0,win=0;
+  for(let i=0;i<nb;i++){const b=B[B.length-1-i],bu=(b.v+b.d)/2,se=(b.v-b.d)/2;rows.push({bu,se,d:b.d,c:b.c});mV=Math.max(mV,bu,se);mA=Math.max(mA,Math.abs(b.d));mC=Math.max(mC,b.c);win+=b.d}
+  mV=mV||1;mA=mA||1;
+  lx.font=F;const mt=t=>lx.measureText(t).width;
+  const wNum=Math.max(mt(f0(mV)),mt("SELL"),mt("BUY")),colC=Math.max(mt(mC.toFixed(dg)),mt("CLOSE"))+14,colM=Math.max(mt("+00000")+24,110);
+  const need=Math.min(360,Math.ceil(Math.max(colC+2*(wNum+GAP+8)+colM,mt("Previous "+nb+" Candles")+70)));
+  if(need!==lcSet){lcSet=need;$("side").style.width=(need+1)+"px";if(Math.abs(lcW-need)>1)return}
+  const pw=lcW,xe=pw-1,xM0=Math.max(colC+wNum+GAP+8,(pw-colM)/2),xM1=xM0+colM,cx=xM0+colM/2,hw=colM/2-8;
+  lx.setTransform(r,0,0,r,0,0);lx.fillStyle="#000";lx.fillRect(0,0,lcW,lcH);
+  const sg=v=>(v>=0?"+":"")+f0(v),cl=v=>`rgb(${v>=0?T.bc:T.sc})`;
+  lx.textBaseline="top";
+  lx.font=FB;lx.fillStyle="#fff";lx.textAlign="left";lx.fillText("GIOTRADE",6,4);lx.textAlign="right";lx.fillText(B[B.length-1].c.toFixed(dg),xe-6,4);
+  lx.textAlign="left";lx.fillStyle="#8c8c8c";lx.fillText("DELTA DEPTH",6,17);
+  lx.font=F;lx.fillText("Previous "+nb+" Candles",6,31);
+  lx.textAlign="right";lx.fillStyle=cl(win);lx.fillText(sg(win),xe-6,31);
+  const nowD=rows[0].d,prvD=nb>1?rows[1].d:0;
+  lx.textAlign="left";lx.fillStyle=cl(nowD);lx.fillText("Now "+sg(nowD),6,43);
+  lx.textAlign="right";lx.fillStyle=cl(prvD);lx.fillText("Prev "+sg(prvD),xe-6,43);
+  lx.fillStyle="#8c8c8c";lx.textAlign="left";lx.fillText("CLOSE",6,55);lx.textAlign="right";lx.fillText("SELL",xM0-GAP,55);lx.textAlign="center";lx.fillText("DELTA",cx,55);lx.textAlign="left";lx.fillText("BUY",xM1+GAP,55);
+  lx.fillStyle="#262626";lx.fillRect(0,HEAD-1,pw,1);
+  const imb=rows.map(q=>q.se>0&&q.bu>=3*q.se?1:q.bu>0&&q.se>=3*q.bu?-1:0),stk=rows.map(()=>false);
+  for(let a=0;a<nb;){if(!imb[a]){a++;continue}let e=a;while(e+1<nb&&imb[e+1]===imb[a])e++;if(e-a+1>=2)for(let k=a;k<=e;k++)stk[k]=true;a=e+1}
+  lx.textBaseline="middle";
+  rows.forEach((q,i)=>{
+    const y1=HEAD+RP+i*RP,y2=y1+RP-1,ym=(y1+y2)/2+.5,has=q.bu+q.se>0;
+    if(i===0){lx.fillStyle="rgba(255,255,255,.12)";lx.fillRect(0,y1,pw,RP)}
+    if(has&&q.d!==0){const len=Math.max(1,Math.abs(q.d)/mA*hw);lx.fillStyle=`rgba(${q.d>0?T.bc:T.sc},.67)`;if(q.d>0)lx.fillRect(cx,y1+3,len,RP-6);else lx.fillRect(cx-len,y1+3,len,RP-6)}
+    if(imb[i]){lx.fillStyle=`rgba(${imb[i]>0?T.bc:T.sc},${stk[i]?1:.43})`;if(imb[i]>0)lx.fillRect(xe-2,y1+1,3,RP-2);else lx.fillRect(0,y1+1,3,RP-2)}
+    if(has){lx.fillStyle="#fff";lx.textAlign="right";lx.fillText(f0(q.se),xM0-GAP,ym);lx.textAlign="center";lx.fillText(sg(q.d),cx,ym);lx.textAlign="left";lx.fillText(f0(q.bu),xM1+GAP,ym)}
+    lx.textAlign="left";lx.fillStyle=i===0?"#fff":has?"#cfcfcf":"#555";lx.fillText(q.c.toFixed(dg),6,ym);
+  });
 }
 
-//--- row size fitted to the recent bars (older bars simply use the same row size)
-double FitRowSize(const ENUM_TIMEFRAMES tf, const int n)
-{
-   double tick = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
-   if(tick <= 0) tick = _Point;
-   int nf = MathMax(1, MathMin(n, InpFitBars));
-   double hi = -DBL_MAX, lo = DBL_MAX, hiA = -DBL_MAX, loA = DBL_MAX;
-   for(int b = 0; b < n; b++)
-   {
-      double h = iHigh(_Symbol, tf, b), l = iLow(_Symbol, tf, b);
-      hiA = MathMax(hiA, h); loA = MathMin(loA, l);
-      if(b < nf) { hi = MathMax(hi, h); lo = MathMin(lo, l); }
-   }
-   double range = MathMax(hi - lo, tick);
-   double rs = MathMax(1.0, NiceUp(MathMax(1.0, MathCeil(range / MathMax(4, InpTargetRows) / tick)))) * tick;
-   double rangeA = MathMax(hiA - loA, tick);
-   if(rangeA > (MAXROWS - 8) * rs) rs = MathCeil(rangeA / (MAXROWS - 8) / tick) * tick;
-   return rs;
+function drawBubbles(B,a,z,rs,Y,x0){
+  const lst=[];let ref=0;
+  for(let i=a;i<=z;i++){
+    const b=B[i];
+    if(BM==="basic"){const m=Math.abs(b.d);if(m>0){lst.push({i,p:b.c,d:b.d,m});ref=Math.max(ref,m)}continue}
+    const bt=Math.max(b.o,b.c),bb=Math.min(b.o,b.c),c=[];
+    b.r.forEach((q,j)=>{
+      const m=SZ==="vol"?q[0]+q[1]:Math.abs(q[1]-q[0]);if(m<=0)return;
+      const cen=(b.lo+j+.5)*rs;if(BM==="wicks"&&cen<=bt&&cen>=bb)return;
+      c.push({i,p:Math.max(b.l,Math.min(b.h,cen)),d:q[1]-q[0],m})});
+    c.sort((x,y)=>y.m-x.m);c.slice(0,BUB.n).forEach(o=>{lst.push(o);ref=Math.max(ref,o.m)});
+  }
+  if(!lst.length||ref<=0)return;
+  lst.sort((x,y)=>y.m-x.m);
+  const rMax=Math.min(BUB.rMax,colW*.5);
+  for(const o of lst){
+    if(o.m<ref*BUB.minShow)break;
+    const major=BM==="basic"||o.m>=ref*BUB.major,col=o.d>=0?T.bc:T.sc;
+    const r=Math.round(BUB.rMin+(rMax-BUB.rMin)*Math.sqrt(o.m/ref)),x=x0+o.i*colW+colW/2,y=Y(o.p);
+    ctx.beginPath();ctx.arc(x,y,r,0,6.2832);
+    ctx.fillStyle=`rgba(${col},${major?.67:.43})`;ctx.fill();
+    ctx.strokeStyle=`rgba(${col},${major?1:.59})`;ctx.lineWidth=1;ctx.stroke();
+  }
 }
 
-//--- high-low range of all n bars sent for this timeframe
-double RangeAll(const ENUM_TIMEFRAMES tf, const int n)
-{
-   double hi = -DBL_MAX, lo = DBL_MAX;
-   for(int b = 0; b < n; b++)
-   {
-      hi = MathMax(hi, iHigh(_Symbol, tf, b));
-      lo = MathMin(lo, iLow(_Symbol, tf, b));
-   }
-   return MathMax(hi - lo, 0.0);
+/* level of detail: what is drawn depends on column width, row height is handled by merging rows into bands */
+let curK=1,curMode="";
+const fk=v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1)+"M":a>=1e3?(v/1e3).toFixed(a>=1e4?0:1)+"k":String(Math.round(v))};
+function fitTxt(w,...c){for(const t of c)if(t!==""&&ctx.measureText(t).width<=w)return t;return""}
+/* merge k price rows into one band; bands are aligned to absolute multiples of k so they stay put while scrolling */
+function agg(b,k){const r=b.r;if(k<=1)return{m:b.lo,r:r};
+  const m0=Math.floor(b.lo/k),m1=Math.floor((b.lo+r.length-1)/k),out=[];
+  for(let m=m0;m<=m1;m++)out.push([0,0]);
+  for(let j=0;j<r.length;j++){const o=out[Math.floor((b.lo+j)/k)-m0];o[0]+=r[j][0];o[1]+=r[j][1]}
+  return{m:m0,r:out}}
+const imb=(r,j)=>[j<r.length-1&&r[j][0]>=IMBMIN&&r[j][0]>=IMB*r[j+1][1],j>0&&r[j][1]>=IMBMIN&&r[j][1]>=IMB*r[j-1][0]];
+/* value area of one candle's rows: [poc, low row, high row] holding 68% of the volume, grown outwards from the point of control */
+function vaOf(r){let poc=-1,best=0,tot=0;r.forEach((c,j)=>{const t=c[0]+c[1];tot+=t;if(t>best){best=t;poc=j}});
+  if(poc<0)return[-1,0,-1];let lo=poc,hi=poc,sum=best;const tt=j=>j>=0&&j<r.length?r[j][0]+r[j][1]:-1;
+  while(sum<tot*.68){const u=tt(hi+1),d=tt(lo-1);if(u<0&&d<0)break;if(u>=d){hi++;sum+=u}else{lo--;sum+=d}}
+  return[poc,lo,hi]}
+/* POC and value area worked out ONCE from the BASE rows (so they do not move when the price scale is stretched), then mapped onto the bands now on screen: [poc band, low band, high band] */
+function vaMap(b,g,rK,rs){
+  const v=vaOf(b.r);if(v[0]<0)return[-1,0,-1];
+  const e=rs*1e-6,f=p=>Math.floor(p/rK+1e-9)-g.m;
+  return[f((b.lo+v[0]+.5)*rs),f((b.lo+v[1])*rs+e),f((b.lo+v[2]+1)*rs-e)];
+}
+/* executions: open positions, pending orders and closed trades. A dotted line runs from the trade across the chart; the arrow and its text sit on that line in the free space to the right of the last candle, so they never cover the numbers */
+function exBar(B,t){let lo=0,hi=B.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(B[m].t<=t){r=m;lo=m+1}else hi=m-1}return r}
+function drawExec(B,x0,Y,Wp,mainH){
+  if(!EXV||!EX||(EX.sym&&D.sym&&EX.sym!==D.sym))return;
+  const BU="rgb(41,98,255)",SE="rgb(242,54,69)",dg=D.digits,dc=d=>d>0?BU:SE,fv=v=>String(+(+v).toFixed(2)),fp=v=>(+v).toFixed(dg),
+    px=t=>{const i=exBar(B,t);return i<0?null:x0+i*colW+colW/2},xr=L+Wp,ax=Math.max(L+10,Math.min(x0+B.length*colW+8,xr-190)),
+    line=(x1,y1,x2,y2,c,dash)=>{ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])},
+    dot=(x,y,c,ring)=>{ctx.beginPath();ctx.arc(x,y,3.5,0,6.2832);if(ring){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}},
+    labs=[];
+  ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
+  (EX.c||[]).forEach(e=>{const y2=Y(e.p),x2=px(e.t),c=dc(e.d);
+    if(e.et){const x1=px(e.et),y1=Y(e.ep);if(x1!==null&&x2!==null){line(x1,y1,x2,y2,c,[2,3]);if(!e.op)dot(x1,y1,c,false)}}
+    if(x2!==null){dot(x2,y2,c,true);line(x2,y2,xr,y2,c,[1,4])}
+    if(y2>-20&&y2<mainH+20)labs.push({y:y2,c,k:"x",t:(e.d>0?"Buy ":"Sell ")+fv(e.v)+(e.et?" @ "+fp(e.ep):"")+" \u2192 "+fp(e.p)+"  "+(e.pl>=0?"+":"")+(+e.pl).toFixed(2)})});
+  (EX.p||[]).forEach(e=>{const y=Y(e.p),x1=px(e.t),c=dc(e.d);if(y<-20||y>mainH+20)return;
+    line(x1===null?L:x1,y,xr,y,c,[6,4]);labs.push({y,c,k:"p",t:e.ty+" "+fv(e.v)+" @ "+fp(e.p)})});
+  (EX.o||[]).forEach(e=>{const y=Y(e.p),x=px(e.t),c=dc(e.d);if(y<-20||y>mainH+20)return;
+    line(x===null?L:x,y,xr,y,c,[2,3]);if(x!==null)dot(x,y,c,false);labs.push({y,c,k:"o",d:e.d,t:(e.d>0?"Buy ":"Sell ")+fv(e.v)+" @ "+fp(e.p)})});
+  /* arrows and text on the line, nudged apart when several trades sit at nearly the same price */
+  labs.sort((p,q)=>p.y-q.y);let last=-1e9;
+  ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+  labs.forEach(l=>{const ty=Math.max(l.y-9,last+14);last=ty;const y=l.y,c=l.c;
+    ctx.fillStyle=c;ctx.beginPath();
+    if(l.k==="o"&&l.d>0){ctx.moveTo(ax+7,y-6);ctx.lineTo(ax+1,y+5);ctx.lineTo(ax+13,y+5)}
+    else if(l.k==="o"){ctx.moveTo(ax+7,y+6);ctx.lineTo(ax+1,y-5);ctx.lineTo(ax+13,y-5)}
+    else if(l.k==="x"){ctx.moveTo(ax+13,y);ctx.lineTo(ax+3,y-5);ctx.lineTo(ax+3,y+5)}
+    else{ctx.moveTo(ax+7,y-5);ctx.lineTo(ax+13,y);ctx.lineTo(ax+7,y+5);ctx.lineTo(ax+1,y)}
+    ctx.closePath();ctx.fill();
+    const w=ctx.measureText(l.t).width;ctx.fillStyle="rgba(0,0,0,.8)";ctx.fillRect(ax+17,ty-7,w+6,14);
+    ctx.fillStyle=l.k==="p"?c:"#e2e2e2";ctx.fillText(l.t,ax+20,ty)});
+  ctx.restore();
+}
+function draw(){
+  if(!D||!W)return;
+  TH=TOPEN?TH6:0;$("tt").style.bottom=(TH+2)+"px";
+  const B=D.bars,n=B.length,rs=D.rs,Wp=W-L-R,mainH=H-AXH-TH-1;
+  clamp();const x0=L+Wp-n*colW+shift;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
+  let a=Math.max(0,Math.floor((L-x0)/colW)),z=Math.min(n-1,Math.ceil((L+Wp-x0)/colW)-1);
+  if(a>z)a=z=Math.max(0,Math.min(n-1,a));
+  let hi=-1e18,lo=1e18;
+  for(let i=a;i<=z;i++){hi=Math.max(hi,B[i].h);lo=Math.min(lo,B[i].l)}
+  const minR=Math.floor(lo/rs+1e-9),maxR=Math.floor(hi/rs+1e-9);let pLo=(minR-3)*rs,pHi=(maxR+4)*rs;
+  if(vm){const c=(pLo+pHi)/2+vo,h=(pHi-pLo)/2/vz;pLo=c-h;pHi=c+h}
+  const Y=p=>(pHi-p)/(pHi-pLo)*mainH,rowPx=mainH*rs/(pHi-pLo);
+  /* level of detail: wide column = sell x buy, medium = delta per row, narrow = heat cells; short rows are merged into taller bands */
+  const MODE=VIEW==="prof"?"prof":VIEW!=="fp"?"":colW>=88?"full":colW>=44?"delta":"heat",KK=MODE?Math.max(1,Math.ceil((MODE==="heat"?3:RMIN)/rowPx)):1,rK=rs*KK;
+  curK=KK;curMode=MODE;
+  let mxc=1,mxt=1;const AG=[];
+  if(MODE)for(let i=a;i<=z;i++){const g=agg(B[i],KK);AG[i]=g;g.r.forEach(c=>{mxc=Math.max(mxc,c[0],c[1]);mxt=Math.max(mxt,c[0]+c[1])})}
+  S={x0,Wp,mainH,pHi,pLo,n};
+  ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";ctx.textBaseline="middle";
+
+  /* right price axis (grid lines removed) */
+  const step=Math.max(1,Math.ceil(26/rowPx));
+  for(let i=Math.ceil(pLo/rs/step)*step;i<=pHi/rs;i+=step){const y=Math.round(Y(i*rs))+.5;if(y<0||y>mainH)continue;
+    ctx.fillStyle=T.mu;ctx.textAlign="left";ctx.fillText((i*rs).toFixed(D.digits),L+Wp+8,y)}
+  ctx.fillStyle=T.ax;ctx.fillRect(L+Wp,0,1,mainH);
+
+  /* cumulative delta */
+  let cum=0,cvol=0;const C=[];for(let k=0;k<n;k++){cum+=B[k].d;cvol+=B[k].v;C[k]=[cum,cvol?cum/cvol*100:0]}
+  /* NB: table cumulates from the oldest bar sent to the newest */
+
+  ctx.save();ctx.beginPath();ctx.rect(L,0,Wp,mainH);ctx.clip();
+  /* heat map (as in the Giotrade Delta Depth indicator): delta = buy - sell at every price level of every candle, behind the candles.
+     green = net buying, red = net selling; brightness follows the size of the delta against the biggest level on screen */
+  let mxh=0,href=0;const AH=[],hk=MODE?KK:Math.max(1,Math.ceil(3/rowPx)),rH=rs*hk;
+  const hAl=d=>{const m=Math.abs(d);return mxh<=0||m<href*.03?0:(70+185*Math.pow(Math.min(1,m/href),.55))/255};
+  const HV=[];
+  if(HT&&MODE!=="prof"){
+    for(let i=a;i<=z;i++){const g=(MODE&&AG[i])||agg(B[i],hk);AH[i]=g;g.r.forEach(c=>{const m=Math.abs(c[1]-c[0]);if(m>0)HV.push(m);mxh=Math.max(mxh,m)})}
+    if(HV.length){HV.sort((p,q)=>p-q);href=Math.max(1e-9,HV[Math.min(HV.length-1,Math.floor(HV.length*.9))])}
+    for(let i=a;i<=z&&mxh>0;i++){const g=AH[i],cl=x0+i*colW;
+      const va=vaMap(B[i],g,rH,rs);
+      g.r.forEach((c,j)=>{const d=c[1]-c[0],al=hAl(d);if(!al||j<va[1]||j>va[2])return;const yt=Y((g.m+j+1)*rH),yb=Y((g.m+j)*rH);
+        ctx.fillStyle=`rgba(${d>=0?"0,200,0":"255,64,64"},${al.toFixed(3)})`;ctx.fillRect(cl+1,yt,colW-2,Math.max(1,yb-yt-1))})}
+  }
+  for(let i=a;i<=z;i++){
+    const b=B[i],cl=x0+i*colW,cx=cl+colW/2,g=AG[i],r=g?g.r:[],cnt=r.length;
+    let cxc=cx,hw=MODE==="prof"?4:VIEW==="fp"?(MODE==="heat"&&colW<30?1:MODE==="delta"?2:3):Math.max(5,Math.min(15,Math.round(colW*.18)))>>1;
+    const rwH=rowPx*KK,fsz=Math.max(7,Math.min(11,Math.floor(rwH-3))),FR=fsz+"px -apple-system,'Trebuchet MS',sans-serif",FRB="700 "+FR,showT=rwH>=9;
+    if(MODE==="prof"){
+      cxc=cl+Math.round(colW*.52);
+      const xl=cl+3,maxL=Math.max(8,cxc-hw-3-xl);let pocJ=-1,best=0,mxr=0;
+      r.forEach((c,j)=>{const t=c[0]+c[1];mxr=Math.max(mxr,t);if(t>best){best=t;pocJ=j}});
+      /* POC and value area (68% of the candle's volume) come from the base rows, mapped onto the bands on screen */
+      const vv=vaMap(b,g,rK,rs);pocJ=vv[0];let vaLo=vv[1],vaHi=vv[2];
+      if(mxr>0)r.forEach((c,j)=>{const t=c[0]+c[1];if(!t)return;
+        const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=Math.max(1,yb-yt-1),q=t/mxr,len=Math.max(2,Math.round(q*maxL));
+        if(j<vaLo||j>vaHi){ctx.strokeStyle="#2e2e2e";ctx.lineWidth=1;ctx.strokeRect(cxc-hw-3-len+.5,yt+1,len-1,Math.max(0,h-1))}
+        else{
+          if(j===pocJ)ctx.fillStyle="#d08a14";
+          else if(q<.3)ctx.fillStyle=mix([48,48,48],[70,78,70],q/.3);
+          else ctx.fillStyle=mix([0,62,0],[30,185,40],Math.pow((q-.3)/.7,.8));
+          ctx.fillRect(cxc-hw-3-len,yt+.5,len,h)}
+        if(colW>=62){const tx=cxc+hw+5,tw=cl+colW-2-tx,[sI,bI]=imb(r,j);
+          if(tw>14&&showT){ctx.font=(sI||bI)?FRB:FR;ctx.fillStyle=j===pocJ?"#fff":"#4aa3ff";ctx.textAlign="left";
+            const tt=fitTxt(tw,f0(t),fk(t));if(tt)ctx.fillText(tt,tx,(yt+yb)/2)}}
+      });
+    }
+    if(MODE&&MODE!=="prof"){
+      const va=vaMap(b,g,rK,rs),poc=va[0];
+      const xa=MODE==="full"?cl+4:MODE==="delta"?cl+12:cl+2,xw=MODE==="full"?colW-8:MODE==="delta"?colW-14:colW-4;
+      if(MODE==="delta")cxc=cl+6;
+      r.forEach((c,j)=>{const yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK),h=yb-yt-1,tot=c[0]+c[1],iv=j>=va[1]&&j<=va[2];
+        if(MODE==="full"){
+          if(!HT&&iv&&c[0]>0){ctx.fillStyle=`rgba(150,150,150,${.12+.6*Math.sqrt(c[0]/mxc)})`;ctx.fillRect(cl+4,yt+.5,colW/2-8,h)}
+          if(!HT&&iv&&c[1]>0){ctx.fillStyle=`rgba(255,255,255,${.1+.55*Math.sqrt(c[1]/mxc)})`;ctx.fillRect(cx+4,yt+.5,colW/2-8,h)}
+        }else if(tot>0){
+          if(!HT&&iv){const al=.15+.8*Math.sqrt(tot/mxt);ctx.fillStyle=c[1]>=c[0]?`rgba(255,255,255,${al})`:`rgba(140,140,140,${al})`;ctx.fillRect(xa,yt+.5,xw,h)}
+          if(MODE==="heat"){const[sI,bI]=imb(r,j);ctx.fillStyle="#fff";if(sI)ctx.fillRect(xa,yt+.5,1,h);if(bI)ctx.fillRect(xa+xw-1,yt+.5,1,h)}
+        }});
+      if(poc>=0){const yt=Y((g.m+poc+1)*rK),yb=Y((g.m+poc)*rK);ctx.strokeStyle=T.poc;ctx.lineWidth=1;ctx.strokeRect(xa-.5,yt+.5,xw+1,yb-yt-1)}
+    }
+    const col=MODE==="prof"?(b.c>=b.o?"#10b45a":"#d93a35"):"#fff",up=b.c>=b.o,yO=Y(b.o),yC=Y(b.c);
+    ctx.fillStyle=col;ctx.fillRect(Math.round(cxc),Y(b.h),1,Y(b.l)-Y(b.h)+1);
+    const bh=Math.max(1,Math.abs(yO-yC)),by=Math.min(yO,yC);if(up||MODE==="prof")ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);else{ctx.fillStyle="#000";ctx.fillRect(Math.round(cxc)-hw,by,2*hw+1,bh);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(Math.round(cxc)-hw+.5,by+.5,2*hw,Math.max(0,bh-1))}
+    const F11="11px -apple-system,'Trebuchet MS',sans-serif",F11B="700 11px -apple-system,'Trebuchet MS',sans-serif";
+    if(MODE==="full"&&showT)r.forEach((c,j)=>{
+      const yc=(Y((g.m+j+1)*rK)+Y((g.m+j)*rK))/2,[sI,bI]=imb(r,j),mw=colW/2-10;
+      if(c[0]>0){ctx.font=sI?FRB:FR;ctx.fillStyle=HT?"#fff":sI?T.se:T.tx;ctx.textAlign="right";const t=fitTxt(mw,f0(c[0]),fk(c[0]));if(t)ctx.fillText(t,cx-8,yc)}
+      if(c[1]>0){ctx.font=bI?FRB:FR;ctx.fillStyle=HT?"#fff":bI?T.bu:T.tx;ctx.textAlign="left";const t=fitTxt(mw,f0(c[1]),fk(c[1]));if(t)ctx.fillText(t,cx+8,yc)}
+    });
+    else if(MODE==="delta"){const vd=vaMap(b,g,rK,rs);ctx.textAlign="center";const tx=cl+12+(colW-14)/2;
+      r.forEach((c,j)=>{const tot=c[0]+c[1],yt=Y((g.m+j+1)*rK),yb=Y((g.m+j)*rK);if(!tot||yb-yt<8)return;
+        const d=c[1]-c[0],[sI,bI]=imb(r,j),al=.08+.62*tot/mxt,sg=d>0?"+":"",t=fitTxt(colW-16,sg+f0(d),sg+fk(d));
+        if(t){ctx.font=(sI||bI)?FRB:FR;ctx.fillStyle=HT?((d>0&&hAl(d)>.6&&j>=vd[1]&&j<=vd[2])?"#000":"#fff"):((d>=0&&al>.5&&j>=vd[1]&&j<=vd[2])?"#000":"#fff");ctx.fillText(t,tx,(yt+yb)/2)}})}
+    ctx.font=F11;ctx.textAlign="center";
+    if(MODE==="prof"){
+      if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cxc,Y(b.h)-9)}}
+      if(colW>=30){const sg=b.d>=0?"+":"",t=fitTxt(colW-4,sg+f0(b.d),sg+fk(b.d));if(t){ctx.fillStyle="#4aa3ff";ctx.fillText(t,cxc,Y(b.l)+10)}}
+    }else if(MODE){
+      if(colW>=40){const t=fitTxt(colW-4,f0(b.v),fk(b.v));if(t){ctx.fillStyle="#fff";ctx.fillText(t,cx,Y((g.m+cnt)*rK)-9)}}
+      if(colW>=30){const sg=b.d>=0?"+":"",t=fitTxt(colW-4,sg+f0(b.d),sg+fk(b.d));if(t){ctx.fillStyle=b.d>=0?"#fff":"#8c8c8c";ctx.fillText(t,cx,Y(g.m*rK)+10)}}
+    }
+  }
+  if(VIEW==="bub")drawBubbles(B,a,z,rs,Y,x0);
+  drawExec(B,x0,Y,Wp,mainH);
+  /* last price line */
+  const lb=B[n-1],ly=Math.round(Y(lb.c))+.5,lc="#fff";
+  ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(L,ly);ctx.lineTo(L+Wp,ly);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+  {const tot=n*colW,mxs=tot-Wp;if(mxs>0){const bw=Math.max(30,Wp*Wp/tot),bx=L+(Wp-bw)*(1-Math.max(0,Math.min(1,shift/mxs)));ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(bx,mainH-7,bw,3)}}
+  if(ly>0&&ly<mainH){ctx.fillStyle=lc;ctx.fillRect(L+Wp,ly-10,R,20);ctx.fillStyle="#000";ctx.textAlign="left";ctx.font="600 11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillText(lb.c.toFixed(D.digits),L+Wp+8,ly);ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";
+    const ct=cdown();if(ct){const cy=ly+31<=mainH?ly+11:ly-31;ctx.fillStyle="#262626";ctx.fillRect(L+Wp,cy,R,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 11px -apple-system,'Trebuchet MS',sans-serif";ctx.fillText(ct,L+Wp+8,cy+10);ctx.font="11px -apple-system,'Trebuchet MS',sans-serif"}}
+
+  /* time axis */
+  ctx.fillStyle=T.ax;ctx.fillRect(0,mainH,W,1);ctx.fillStyle=T.bg;ctx.fillRect(0,mainH+1,W,AXH);
+  const ev=Math.max(1,Math.ceil(64/colW));ctx.fillStyle=T.mu;ctx.textAlign="center";
+  for(let i=a;i<=z;i++)if((n-1-i)%ev===0){const cx=x0+i*colW+colW/2;if(cx>L+20&&cx<L+Wp-20)ctx.fillText(fmtT(B[i].t,colW*ev>=100),cx,mainH+AXH/2+1)}
+
+  /* delta table */
+  const ty=mainH+AXH+1,val=(k,row)=>[B[k].d,B[k].mx,B[k].mn,C[k][0],B[k].v,C[k][1]][row];
+  const mx=[0,0,0,0,0,0];for(let k=a;k<=z;k++)for(let r=0;r<6;r++)mx[r]=Math.max(mx[r],Math.abs(val(k,r)));
+  ctx.save();ctx.beginPath();ctx.rect(L,ty,Wp,TH);ctx.clip();ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";
+  for(let k=a;k<=z;k++)for(let r=0;r<6;r++){
+    const v=val(k,r),t=mx[r]?Math.abs(v)/mx[r]:0,cl=x0+k*colW,y=ty+r*ROWH;
+    const bri=t*.9;ctx.fillStyle=r===4?mix([17,17,17],[80,80,80],bri):v>=0?mix([17,17,17],[235,235,235],bri):mix([17,17,17],[120,120,120],bri);const dk=r!==4&&v>=0&&bri>.5;
+    ctx.fillRect(cl+1,y+1,colW-1,ROWH-1);ctx.fillStyle=dk?"#000":"#fff";ctx.textAlign="center";
+    if(colW>=36){const t=fitTxt(colW-3,r===5?v.toFixed(2)+"%":f0(v),r===5?v.toFixed(1):fk(v));if(t)ctx.fillText(t,cl+colW/2,y+ROWH/2+.5)}}
+  ctx.restore();
+  ctx.fillStyle=T.bg;ctx.fillRect(0,ty,L,TH);ctx.fillRect(L+Wp,ty,R,TH);ctx.textAlign="left";ctx.fillStyle=T.mu;
+  TBL.forEach((nm,r)=>ctx.fillText(nm,8,ty+r*ROWH+ROWH/2+.5));
+
+  /* crosshair */
+  let hi_=n-1;
+  if(mouse&&mouse.x>L&&mouse.x<L+Wp&&mouse.y>0&&mouse.y<mainH+AXH+TH){
+    const i=Math.floor((mouse.x-x0)/colW);
+    if(i>=0&&i<n){hi_=i;const cx=Math.round(x0+i*colW+colW/2)+.5;
+      ctx.fillStyle="rgba(255,255,255,.06)";ctx.fillRect(x0+i*colW,0,colW,mainH);
+      ctx.setLineDash([4,4]);ctx.strokeStyle="#8c8c8c";ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,mainH);ctx.stroke();
+      if(mouse.y<mainH){ctx.beginPath();ctx.moveTo(L,mouse.y+.5);ctx.lineTo(L+Wp,mouse.y+.5);ctx.stroke()}ctx.setLineDash([]);
+      const tl=fmtT(B[i].t,true),tw=ctx.measureText(tl).width+14;ctx.fillStyle="#262626";ctx.fillRect(cx-tw/2,mainH+3,tw,AXH-6);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(tl,cx,mainH+AXH/2+1);
+    }
+    if(mouse.y<mainH){const p=pHi-mouse.y/mainH*(pHi-pLo);ctx.fillStyle="#262626";ctx.fillRect(L+Wp,mouse.y-10,R,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(p.toFixed(D.digits),L+Wp+8,mouse.y)}
+    if(MODE&&mouse.y<mainH&&i>=0&&i<n&&AG[i]){
+      const g=AG[i],p=pHi-mouse.y/mainH*(pHi-pLo),m=Math.floor(p/rK+1e-9),c=g.r[m-g.m];
+      if(c){const f=v=>+v.toFixed(D.digits),d=c[1]-c[0],t=f(m*rK)+" - "+f((m+1)*rK)+"   Sell "+f0(c[0])+"   Buy "+f0(c[1])+"   \u0394 "+(d>0?"+":"")+f0(d);
+        ctx.font="11px -apple-system,'Trebuchet MS',sans-serif";const w=ctx.measureText(t).width+14;let bx=mouse.x+14;if(bx+w>L+Wp)bx=mouse.x-14-w;const by=Math.max(4,Math.min(mainH-26,mouse.y-32));
+        ctx.fillStyle="#262626";ctx.fillRect(bx,by,w,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(t,bx+7,by+10)}}
+  }
+  legend(hi_);
+}
+function legend(i){
+  const ex=curMode?`<span><span class=l>Row</span> ${+(D.rs*curK).toFixed(D.digits)}${curK>1?" (merged x"+curK+")":""} <span class=l>&middot;</span> ${{full:"Sell x Buy",delta:"&Delta; per row",heat:"Heat map",prof:"Volume profile"}[curMode]}</span>`:"";const b=D.bars[i],c=b.c>=b.o?"up":"dn",d=D.digits;
+  $("leg").innerHTML=`<b></b><span><span class=l>O</span> <span class=${c}>${b.o.toFixed(d)}</span> <span class=l>H</span> <span class=${c}>${b.h.toFixed(d)}</span> <span class=l>L</span> <span class=${c}>${b.l.toFixed(d)}</span> <span class=l>C</span> <span class=${c}>${b.c.toFixed(d)}</span></span><span><span class=l>Vol</span> ${f0(b.v)} <span class=l>&Delta;</span> <span class=${b.d>=0?"up":"dn"}>${b.d>=0?"+":""}${f0(b.d)}</span></span>${ex}`;
+  $("leg").firstChild.textContent=D.sym;
 }
 
-void UpdateTF(const int k)
-{
-   ENUM_TIMEFRAMES tf = g_s[k].tf;
-   int n = MathMin(MathMin(InpHistBars, MAXB), Bars(_Symbol, tf));
-   g_s[k].ok = false;
-   if(n < 1) return;
-   datetime t0 = iTime(_Symbol, tf, 0);
-   if(t0 == 0 || iTime(_Symbol, tf, n - 1) == 0) return;      // history still loading
-   double cand = FitRowSize(tf, n);
-   double rs   = cand;
-   if(g_s[k].rs > 0)
-   {
-      double tick = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
-      if(tick <= 0) tick = _Point;
-      rs = g_s[k].rs;                                        // keep the current row size
-      if(RangeAll(tf, n) > (MAXROWS - 8) * rs)               // too fine for the history: must change now
-      {
-         rs = cand; g_s[k].pend = 0; g_s[k].pendN = 0;
-      }
-      else if(t0 != g_s[k].bar0)                             // only reconsider when a new bar opens
-      {
-         if(MathAbs(cand - rs) < tick * 0.01)
-         {
-            g_s[k].pend = 0; g_s[k].pendN = 0;
-         }
-         else
-         {
-            if(MathAbs(cand - g_s[k].pend) < tick * 0.01) g_s[k].pendN++;
-            else { g_s[k].pend = cand; g_s[k].pendN = 1; }
-            if(g_s[k].pendN >= MathMax(1, InpRsConfirm)) { rs = cand; g_s[k].pend = 0; g_s[k].pendN = 0; }
-         }
-      }
-   }
-   g_rs = rs;
-
-   bool first = (g_s[k].bar0 == 0), rsCh = (rs != g_s[k].rs), nCh = (n != g_s[k].n), newBar = (t0 != g_s[k].bar0);
-   if(first || rsCh || nCh)
-   {
-      for(int b = n - 1; b >= 0; b--) g_s[k].js[b] = BuildBar(tf, b);
-      g_s[k].hist = true;
-   }
-   else if(newBar)
-   {
-      for(int b = n - 1; b >= 2; b--) g_s[k].js[b] = g_s[k].js[b - 1];
-      g_s[k].js[1] = BuildBar(tf, 1);
-      g_s[k].js[0] = BuildBar(tf, 0);
-      g_s[k].hist = true;
-   }
-   else g_s[k].js[0] = BuildBar(tf, 0);
-
-   g_s[k].bar0 = t0; g_s[k].rs = rs; g_s[k].n = n; g_s[k].ok = true;
+/* interaction: mouse, touch drag with momentum, pinch zoom, wheel */
+const P=new Map();let vel=0,lastX=0,lastT=0,raf=0,moved=0,pinch=0;
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const pd=()=>{const q=[...P.values()];return[Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),(q[0].x+q[1].x)/2]};
+function fling(){cancelAnimationFrame(raf);const go=()=>{if(Math.abs(vel)<.02)return;const s=shift;shift+=vel*16;vel*=.94;draw();if(shift!==s)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+cv.addEventListener("pointerdown",e=>{cancelAnimationFrame(raf);vel=0;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));
+  if(P.size===1){drag={x:e.clientX,y:e.clientY,s:shift,vo:vo,vz:vz,axis:pos(e).x>W-R};moved=0;lastX=e.clientX;lastT=e.timeStamp}else if(P.size===2){drag=null;pinch=pd()[0]}
+  cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",e=>{const p=pos(e);if(P.has(e.pointerId))P.set(e.pointerId,p);if(e.pointerType==="mouse")mouse=p;
+  if(P.size===2){const[d,m]=pd();if(pinch)zoom(d/pinch,m);pinch=d;return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(drag.axis){moved=Math.max(moved,Math.abs(dy));vm=true;vz=Math.max(.05,Math.min(60,drag.vz*Math.exp(dy*.006)))}
+    else{moved=Math.max(moved,Math.abs(dx),vm?Math.abs(dy):0);shift=drag.s+dx;if(vm&&S)vo=drag.vo+dy*(S.pHi-S.pLo)/S.mainH;
+      const dt=e.timeStamp-lastT;if(dt>0)vel=.7*vel+.3*((e.clientX-lastX)/dt);lastX=e.clientX;lastT=e.timeStamp}}
+  else cv.style.cursor=(e.pointerType==="mouse"&&p.x>W-R)?"ns-resize":"crosshair";
+  draw()});
+const up=e=>{const touch=e.pointerType!=="mouse";P.delete(e.pointerId);if(P.size<2)pinch=0;
+  if(P.size===0){if(touch){if(moved<6&&e.type==="pointerup"){mouse=pos(e);vel=0}else{mouse=null;if(Math.abs(vel)>.15)fling()}}
+    drag=null;cv.style.cursor="crosshair";draw()}else drag=null};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!drag){mouse=null;draw()}});
+cv.addEventListener("wheel",e=>{e.preventDefault();if(pos(e).x>W-R){vm=true;vz=Math.max(.05,Math.min(60,vz*(e.deltaY<0?1.1:1/1.1)));draw();return}if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){shift-=(e.deltaX||e.deltaY);draw()}else zoom(e.deltaY<0?1.12:1/1.12,pos(e).x)},{passive:false});
+$("zi").onclick=()=>zoom(1.2,W-R-L/2);$("zo").onclick=()=>zoom(1/1.2,W-R-L/2);
+$("fit").onclick=()=>{if(!D)return;colW=defCol();shift=homeShift();vm=false;vz=1;vo=0;draw()};
+cv.addEventListener("dblclick",e=>{if(pos(e).x>W-R){vm=false;vz=1;vo=0;draw()}});
+$("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+function exui(){const b=$("ex");if(!b)return;const n=EX?(EX.o||[]).length+(EX.p||[]).length+(EX.c||[]).length:0;
+  b.textContent="EXEC "+(EX?"("+n+")":"(no data)");
+  b.title=EX?"Executions received from MT5: "+(EX.o||[]).length+" open, "+(EX.p||[]).length+" pending, "+(EX.c||[]).length+" closed"+(EX.sym?" ("+EX.sym+")":""):"No execution data received from the EA yet"}
+function ui(){
+  exui();
+  document.querySelectorAll("#vw button").forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW));
+  document.querySelectorAll("#bm button").forEach(b=>b.classList.toggle("on",b.dataset.m===BM));
+  $("bo").style.display=VIEW==="bub"?"flex":"none";
+  $("sz").style.display=BM==="basic"?"none":"";
+  $("sz").textContent=SZ==="vol"?"Size: Volume":"Size: Delta";
+  $("tt").textContent=(TOPEN?"\u25BC":"\u25B2")+" Table";$("rw").textContent="Rows: "+({"13":"Auto","9":"More","5":"Max"})[RMIN];
+  $("ld").classList.toggle("on",LD);$("ht").classList.toggle("on",HT);$("ex").classList.toggle("on",EXV);$("side").style.display=LD?"block":"none";
 }
+$("vw").addEventListener("click",e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v||v===VIEW)return;VIEW=v;sv("fp_view",v);ui();draw()});
+$("bm").addEventListener("click",e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m||m===BM)return;BM=m;sv("fp_bm",m);ui();draw()});
+$("sz").onclick=()=>{SZ=SZ==="vol"?"delta":"vol";sv("fp_sz",SZ);ui();draw()};
+$("ld").onclick=()=>{LD=!LD;sv("fp_ld",LD?"1":"0");ui();lsize()};
+$("tt").onclick=()=>{TOPEN=!TOPEN;sv("fp_tb",TOPEN?"1":"0");ui();draw()};
+$("rw").onclick=()=>{RMIN=RMIN===13?9:RMIN===9?5:13;sv("fp_rm",String(RMIN));ui();draw()};
+$("ex").onclick=()=>{EXV=!EXV;sv("fp_ex",EXV?"1":"0");ui();draw()};
+$("ht").onclick=()=>{HT=!HT;sv("fp_ht",HT?"1":"0");ui();draw()};
+ui();
+new ResizeObserver(size).observe($("wrap"));
+new ResizeObserver(lsize).observe($("side"));
 
-//--- executions ------------------------------------------------------
-string OrderTypeStr(const long t)
-{
-   switch((int)t)
-   {
-      case ORDER_TYPE_BUY_LIMIT:       return "Buy Limit";
-      case ORDER_TYPE_SELL_LIMIT:      return "Sell Limit";
-      case ORDER_TYPE_BUY_STOP:        return "Buy Stop";
-      case ORDER_TYPE_SELL_STOP:       return "Sell Stop";
-      case ORDER_TYPE_BUY_STOP_LIMIT:  return "Buy Stop Limit";
-      case ORDER_TYPE_SELL_STOP_LIMIT: return "Sell Stop Limit";
-   }
-   return "Order";
+/* data loop */
+function status(){
+  const ok=upd&&(Date.now()-upd)/1000<=CFG.staleSec;$("st").className="pill"+(ok?" live":"");
+  $("stt").textContent=!upd?"Connecting":ok?"LIVE":"Offline · last "+new Date(upd).toLocaleTimeString("en-ZA",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit"});
 }
-
-int OrderDirOf(const long t)
-{
-   switch((int)t)
-   {
-      case ORDER_TYPE_BUY_LIMIT:
-      case ORDER_TYPE_BUY_STOP:
-      case ORDER_TYPE_BUY_STOP_LIMIT:  return 1;
-   }
-   return -1;
+async function tick(){
+  try{const r=await load();upd=r.u;D=r.d;EX=r.ex;exui();
+    if(r.u!==lastKey){lastKey=r.u;$("msg").style.display="none";$("sym").textContent=D.sym;
+      if(!tick.f){tick.f=1;colW=defCol();shift=homeShift()}draw();drawLadder()}
+  }catch(e){if(!D)$("msg").textContent="Live data is not available right now. Please check back shortly."}
+  status();
 }
-
-bool IdInList(const ulong &list[], const ulong id)
-{
-   for(int i = 0; i < ArraySize(list); i++)
-      if(list[i] == id) return true;
-   return false;
-}
-
-string ExecJson()
-{
-   string o = "", pe = "", c = "";
-   ulong openIds[];
-   ArrayResize(openIds, 0);
-
-   //--- open positions
-   for(int i = PositionsTotal() - 1; i >= 0; i--)
-   {
-      ulong tk = PositionGetTicket(i);
-      if(tk == 0) continue;
-      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
-      if(InpMagic >= 0 && PositionGetInteger(POSITION_MAGIC) != InpMagic) continue;
-      ulong pid = (ulong)PositionGetInteger(POSITION_IDENTIFIER);
-      int n = ArraySize(openIds); ArrayResize(openIds, n + 1); openIds[n] = pid;
-      if(!InpShowOpen) continue;
-      int dir = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY) ? 1 : -1;
-      o += (o == "" ? "" : ",") + StringFormat("{\"id\":%I64u,\"t\":%I64d,\"p\":%s,\"d\":%d,\"v\":%s}",
-            pid, (long)PositionGetInteger(POSITION_TIME),
-            DoubleToString(PositionGetDouble(POSITION_PRICE_OPEN), _Digits), dir,
-            DoubleToString(PositionGetDouble(POSITION_VOLUME), 2));
-   }
-
-   //--- pending orders
-   if(InpShowPending)
-   {
-      for(int i = OrdersTotal() - 1; i >= 0; i--)
-      {
-         ulong tk = OrderGetTicket(i);
-         if(tk == 0) continue;
-         if(OrderGetString(ORDER_SYMBOL) != _Symbol) continue;
-         if(InpMagic >= 0 && OrderGetInteger(ORDER_MAGIC) != InpMagic) continue;
-         long ot = OrderGetInteger(ORDER_TYPE);
-         pe += (pe == "" ? "" : ",") + StringFormat("{\"id\":%I64u,\"t\":%I64d,\"p\":%s,\"d\":%d,\"v\":%s,\"ty\":\"%s\"}",
-               tk, (long)OrderGetInteger(ORDER_TIME_SETUP),
-               DoubleToString(OrderGetDouble(ORDER_PRICE_OPEN), _Digits), OrderDirOf(ot),
-               DoubleToString(OrderGetDouble(ORDER_VOLUME_CURRENT), 2), OrderTypeStr(ot));
-      }
-   }
-
-   //--- closed trades (deal history): each exit deal, linked back to its entry
-   if(InpShowClosed)
-   {
-      datetime toT   = TimeCurrent() + 86400;
-      datetime fromT = TimeCurrent() - (datetime)((long)MathMax(1, InpHistoryDays) * 86400);
-      if(HistorySelect(fromT, toT))
-      {
-         int nDeals = HistoryDealsTotal(), nc = 0;
-         ulong    ePos[]; datetime eTime[]; double ePrice[];
-         int      ne = 0;
-         for(int i = 0; i < nDeals; i++)
-         {
-            ulong dt = HistoryDealGetTicket(i);
-            if(dt == 0) continue;
-            if(HistoryDealGetString(dt, DEAL_SYMBOL) != _Symbol) continue;
-            if(InpMagic >= 0 && HistoryDealGetInteger(dt, DEAL_MAGIC) != InpMagic) continue;
-            long type = HistoryDealGetInteger(dt, DEAL_TYPE);
-            if(type != DEAL_TYPE_BUY && type != DEAL_TYPE_SELL) continue;
-            long entry = HistoryDealGetInteger(dt, DEAL_ENTRY);
-            if(entry != DEAL_ENTRY_IN && entry != DEAL_ENTRY_INOUT) continue;
-            ArrayResize(ePos, ne + 1); ArrayResize(eTime, ne + 1); ArrayResize(ePrice, ne + 1);
-            ePos[ne]   = (ulong)HistoryDealGetInteger(dt, DEAL_POSITION_ID);
-            eTime[ne]  = (datetime)HistoryDealGetInteger(dt, DEAL_TIME);
-            ePrice[ne] = HistoryDealGetDouble(dt, DEAL_PRICE);
-            ne++;
-         }
-         for(int i = 0; i < nDeals && nc < 200; i++)
-         {
-            ulong dt = HistoryDealGetTicket(i);
-            if(dt == 0) continue;
-            if(HistoryDealGetString(dt, DEAL_SYMBOL) != _Symbol) continue;
-            if(InpMagic >= 0 && HistoryDealGetInteger(dt, DEAL_MAGIC) != InpMagic) continue;
-            long type = HistoryDealGetInteger(dt, DEAL_TYPE);
-            if(type != DEAL_TYPE_BUY && type != DEAL_TYPE_SELL) continue;
-            long entry = HistoryDealGetInteger(dt, DEAL_ENTRY);
-            if(entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_OUT_BY && entry != DEAL_ENTRY_INOUT) continue;
-
-            ulong pid = (ulong)HistoryDealGetInteger(dt, DEAL_POSITION_ID);
-            int posDir = (type == DEAL_TYPE_BUY) ? -1 : 1;     // a sell deal closes a buy position
-            double profit = HistoryDealGetDouble(dt, DEAL_PROFIT) + HistoryDealGetDouble(dt, DEAL_SWAP)
-                          + HistoryDealGetDouble(dt, DEAL_COMMISSION) + HistoryDealGetDouble(dt, DEAL_FEE);
-            long et = 0; double ep = 0;
-            if(entry != DEAL_ENTRY_INOUT)
-               for(int k = 0; k < ne; k++)
-                  if(ePos[k] == pid) { et = (long)eTime[k]; ep = ePrice[k]; break; }
-            c += (c == "" ? "" : ",") + StringFormat("{\"id\":%I64u,\"et\":%I64d,\"ep\":%s,\"t\":%I64d,\"p\":%s,\"d\":%d,\"v\":%s,\"pl\":%s,\"op\":%d}",
-                  dt, et, DoubleToString(ep, _Digits),
-                  (long)HistoryDealGetInteger(dt, DEAL_TIME), DoubleToString(HistoryDealGetDouble(dt, DEAL_PRICE), _Digits),
-                  posDir, DoubleToString(HistoryDealGetDouble(dt, DEAL_VOLUME), 2), DoubleToString(profit, 2),
-                  IdInList(openIds, pid) ? 1 : 0);
-            nc++;
-         }
-      }
-   }
-   return StringFormat("{\"sym\":\"%s\",\"digits\":%d,\"o\":[%s],\"p\":[%s],\"c\":[%s]}", _Symbol, _Digits, o, pe, c);
-}
-
-void Push()
-{
-   string all = "";
-   bool sentExec = false;
-   ulong now = GetTickCount64();
-   for(int k = 0; k < g_n; k++)
-   {
-      UpdateTF(k);
-      if(!g_s[k].ok) continue;
-      string head = StringFormat("\"sym\":\"%s\",\"tf\":\"%s\",\"digits\":%d,\"rs\":%s",
-                                 _Symbol, g_s[k].name, _Digits, DoubleToString(g_s[k].rs, _Digits));
-      if(g_s[k].hist || now - g_s[k].lastHist > 300000)
-      {
-         string bars = "";
-         for(int b = g_s[k].n - 1; b >= 0; b--) bars += (bars == "" ? "" : ",") + g_s[k].js[b];
-         all += (all == "" ? "" : ",") + "\"" + g_s[k].name + "\":{" + head + ",\"bars\":[" + bars + "]}";
-         g_s[k].hist = false; g_s[k].lastHist = now;
-      }
-      all += (all == "" ? "" : ",") + "\"" + g_s[k].name + "_b\":{" + head + ",\"bars\":[" + g_s[k].js[0] + "]}";
-   }
-   if(InpSendExec && !g_execOff)
-   {
-      string ex = ExecJson();
-      if(ex != g_lastExec || now - g_lastExecT > 60000)
-      {
-         all += (all == "" ? "" : ",") + "\"EXEC\":" + ex;
-         g_lastExec = ex; g_lastExecT = now; sentExec = true;
-      }
-   }
-   if(all == "") return;
-   string body = "{\"p_secret\":\"" + InpSecret + "\",\"p_data\":{" + all + "}}";
-
-   char post[], res[]; string rh;
-   int len = StringToCharArray(body, post, 0, WHOLE_ARRAY, CP_UTF8) - 1;
-   ArrayResize(post, len);
-   string hdr = "Content-Type: application/json\r\napikey: " + InpAnonKey + "\r\nAuthorization: Bearer " + InpAnonKey + "\r\n";
-   int code = WebRequest("POST", InpUrl, hdr, 10000, post, res, rh);
-   if(code == -1 || code >= 300)
-   {
-      for(int k = 0; k < g_n; k++) g_s[k].hist = true;          // resend history next time
-      if(code == -1) Print("Footprint feed: WebRequest error ", GetLastError(), " - allow the URL in Tools > Options > Expert Advisors");
-      else Print("Footprint feed: HTTP ", code, " ", CharArrayToString(res));
-      g_lastExec = "";                                           // resend executions next time
-      if(sentExec && ++g_execBad >= 3)
-      {
-         g_execOff = true;
-         Print("Footprint feed: executions switched off after 3 failed pushes - check that push_footprint accepts the EXEC key");
-      }
-   }
-   else g_execBad = 0;
-}
-
-int OnInit()
-{
-   string parts[];
-   int c = StringSplit(InpTFs, ',', parts);
-   g_n = 0;
-   for(int i = 0; i < c && g_n < MAXTF; i++)
-   {
-      StringTrimLeft(parts[i]); StringTrimRight(parts[i]); StringToUpper(parts[i]);
-      ENUM_TIMEFRAMES tf = ParseTF(parts[i]);
-      if(tf == PERIOD_CURRENT) { Print("Footprint feed: unknown timeframe ", parts[i]); continue; }
-      g_s[g_n].tf = tf; g_s[g_n].name = parts[i]; g_s[g_n].rs = 0; g_s[g_n].bar0 = 0;
-      g_s[g_n].n = 0; g_s[g_n].ok = false; g_s[g_n].hist = true; g_s[g_n].lastHist = 0; g_s[g_n].pend = 0; g_s[g_n].pendN = 0;
-      g_n++;
-   }
-   if(g_n == 0) return INIT_PARAMETERS_INCORRECT;
-   EventSetMillisecondTimer(MathMax(500, InpPushMs));
-   return INIT_SUCCEEDED;
-}
-void OnDeinit(const int r) { EventKillTimer(); }
-void OnTimer() { Push(); }
-void OnTick() {}
+size();setInterval(status,1000);setInterval(()=>{if(D&&!drag)draw()},1000);loadIds().catch(()=>{}).then(tick);setInterval(loadIds,10000);setInterval(tick,CFG.pollMs);
+</script>
+</body>
+</html>
