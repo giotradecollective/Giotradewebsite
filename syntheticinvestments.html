@@ -71,7 +71,7 @@ footer a{color:#555}
 <main class="wrap">
   <div class="hero">
     <h1>GIOTRADE Balanced Synth Investment</h1>
-    <p class="sub">Cumulative and daily returns. Inception 25 November 2026.</p>
+    <p class="sub">Cumulative and daily returns. Inception <span id="inc">&ndash;</span>.</p>
     <div class="navrow">
       <div class="navlbl">Cumulative return since inception</div>
       <div id="nav">&ndash;</div><div id="day"></div>
@@ -83,7 +83,7 @@ footer a{color:#555}
 
 <footer><div class="wrap">
   <p id="upd">&nbsp;</p>
-  <p>Returns are shown as cumulative percentage return since inception on 25 November 2026. Daily return is the percentage change from the previous day. Returns shown are those of the GIOTRADE Balanced Synth Investment strategy; individual client results may differ. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. Information on this page is general and does not constitute financial, investment, legal or tax advice.</p>
+  <p>Returns are shown as cumulative percentage return since inception on <span id="inc2">the inception date</span>. Daily return is the percentage change from the previous day. Returns shown are those of the GIOTRADE Balanced Synth Investment strategy; individual client results may differ. Past performance is not indicative of future results. All investments carry risk, including the possible loss of capital. Information on this page is general and does not constitute financial, investment, legal or tax advice.</p>
   <p>GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). Its subsidiary, GIOTRADE Investment Solutions, operates under the supervision of an authorised Financial Services Provider (FSP No. 47692) in accordance with the FAIS Act, 2002. &copy; 2026 GIOTRADE Group (Pty) Ltd. <a href="/terms">Terms of Use</a> &middot; <a href="/privacy">Privacy Policy</a></p>
 </div></footer>
 
@@ -91,8 +91,9 @@ footer a{color:#555}
 /* ── CONFIG ────────────────────────────────────────────────────────────
    One Supabase row: table fund_feed, id = 1 (data jsonb, updated_at).
    data = { nav, as_of, inception, history: [["2026-11-25", 100], ...] }
-   The feed sends an index that starts at 100; load() converts it to
-   cumulative return in % (index minus 100) before the page uses it.
+   The feed sends an index that starts at 100 and covers the whole account
+   history from inception; load() converts it to cumulative return in %
+   (index minus 100) before the page uses it.
    Use the PUBLIC anon key only (read-only policy). */
 const CFG={url:"https://ahtjhlspthpakywljmcn.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodGpobHNwdGhwYWt5d2xqbWNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjEzOTEsImV4cCI6MjA5OTkzNzM5MX0.avRumAVfLDYXlwurQL98RKJo42BtlQkyqdlFuRMgdPE",table:"fund_feed",pollMs:10000};
 
@@ -102,6 +103,7 @@ const pct=v=>(v>=0?"+":"")+num(v)+"%";
 const cls=v=>v>=0?"up":"dn";
 const fmtD=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const fmtS=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"short",timeZone:"UTC"});
+const fmtL=d=>new Date(d).toLocaleDateString("en-ZA",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 const ret=(c,p)=>{const r=((1+c/100)/(1+p/100)-1)*100;return isFinite(r)?r:0};
 const isDemo=new URLSearchParams(location.search).has("demo");
 let last=null,lastKey="",S=[];
@@ -111,7 +113,7 @@ function demoData(){
   let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   const h=[];let n=100;const d=new Date("2026-01-01"),end=new Date();end.setDate(end.getDate()-1);
   for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;n*=1+(r()-.46)*.009;h.push([d.toISOString().slice(0,10),+(n-100).toFixed(2)]);}
-  return{updated_at:new Date().toISOString(),nav:+(n*(1+(r()-.5)*.003)-100).toFixed(2),history:h};
+  return{updated_at:new Date().toISOString(),inception:"2026-01-01",nav:+(n*(1+(r()-.5)*.003)-100).toFixed(2),history:h};
 }
 async function load(){
   if(isDemo)return demoData();
@@ -129,6 +131,8 @@ function render(d){
   const h=(d.history||[]).filter(p=>Array.isArray(p)&&p.length===2);
   const cum=Number(d.nav);
   if(!isFinite(cum))return empty("Data is not available right now.");
+  /* inception date comes from the feed (first deposit on the account) */
+  if(d.inception){const t=fmtL(d.inception);$("inc").textContent=t;$("inc2").textContent=t}
   const ud=d.as_of||new Date(d.updated_at).toISOString().slice(0,10);
   /* values are cumulative return in %; the inception row is the 0% starting point */
   S=h.map(([dt,v])=>[dt,dt===d.inception?0:Number(v)]);
