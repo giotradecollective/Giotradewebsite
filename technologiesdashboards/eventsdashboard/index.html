@@ -30,6 +30,15 @@ button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{backgrou
 #gerr{min-height:20px;margin-top:10px;font-weight:700}
 .foot{margin-top:36px;border-top:1px solid #000;padding-top:10px;text-align:center;font-size:11px}
 .foot .by{font-family:"Work Sans",Arial,sans-serif;font-size:12px;margin-top:6px;letter-spacing:.03em}.by .l{color:#8c8c8c}.by b{letter-spacing:.06em}.by .t{color:#4d4d4d;letter-spacing:.06em}
+.day{display:flex;gap:3px;align-items:flex-end;height:150px;border-bottom:1px solid #000;padding-top:4px}
+.day .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.day .v{font-size:10px;line-height:1.2;height:14px}
+.day .bb{width:100%;background:#000;transition:height .6s}
+.day .col.now .bb{background:repeating-linear-gradient(45deg,#000 0 3px,#fff 3px 5px);border:1px solid #000}
+.day .col.z .bb{height:1px!important;background:#ccc}
+.dayl{display:flex;gap:3px;margin-top:3px}.dayl span{flex:1;min-width:0;text-align:center;font-size:10px}
+.dayl span.now{font-weight:700;text-decoration:underline}
+@media(max-width:560px){.dayl span:not(:nth-child(3n+1)){visibility:hidden}.day .v{font-size:8px}}
 .hid{display:none!important}
 @media print{button,select,#lock{display:none}}
 </style>
@@ -65,6 +74,12 @@ button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{backgrou
   <div class="kv"><span>FIRST SCAN</span><span id="kFirst">-</span></div>
   <div class="kv"><span>LAST SCAN</span><span id="kLast">-</span></div>
 
+  <div class="sec">CHECK-INS PER HOUR (FULL DAY)</div>
+  <div class="c g" style="margin-bottom:8px" id="daynote">00:00 TO 23:00 SAST</div>
+  <div class="day" id="day"></div>
+  <div class="dayl" id="dayl"></div>
+  <div class="kv" style="margin-top:8px"><span>PEAK HOUR</span><span id="kPeak">-</span></div>
+
   <div class="sec">CHECK-INS PER 10 MINUTES</div>
   <div id="hist"><div class="c g">NO SCANS YET</div></div>
 
@@ -91,6 +106,23 @@ button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{backgrou
   var tf=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   var hf=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
   var df=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  var hh=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'});
+  var dk=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+  function pad(n){return (n<10?'0':'')+n;}
+  function renderDay(cb,now){
+    var key=ev.date.slice(6,10)+'-'+ev.date.slice(3,5)+'-'+ev.date.slice(0,2),H=[],i,other=0,max=1,pk=-1,c='',l='';
+    for(i=0;i<24;i++)H.push(0);
+    cb.forEach(function(x){var t=new Date(x.t);if(dk.format(t)===key)H[parseInt(hh.format(t),10)]+=x.n;else other+=x.n;});
+    var nd=new Date(now),cur=dk.format(nd)===key?parseInt(hh.format(nd),10):-1;
+    for(i=0;i<24;i++){if(H[i]>max)max=H[i];if(pk<0||H[i]>H[pk])pk=i;}
+    for(i=0;i<24;i++){
+      c+='<div class="col'+(i===cur?' now':'')+(H[i]?'':' z')+'"><span class="v">'+(H[i]||'')+'</span><div class="bb" style="height:'+(H[i]/max*118)+'px"></div></div>';
+      l+='<span'+(i===cur?' class="now"':'')+'>'+pad(i)+'</span>';
+    }
+    $('day').innerHTML=c;$('dayl').innerHTML=l;
+    $('kPeak').textContent=H[pk]>0?pad(pk)+':00 ('+H[pk]+' SCANS)':'-';
+    $('daynote').textContent='00:00 TO 23:00 SAST'+(cur>=0?' \u00b7 CURRENT HOUR HATCHED':'')+(other?' \u00b7 '+other+' SCANS ON OTHER DAYS NOT SHOWN':'');
+  }
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function store(v){try{if(v===null)sessionStorage.removeItem('p');else sessionStorage.setItem('p',v);}catch(e){}}
   function saved(){try{return sessionStorage.getItem('p')||'';}catch(e){return '';}}
@@ -121,6 +153,7 @@ button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{backgrou
       $('hist').innerHTML=h;
       var cur=Math.floor(now/600000);$('kRate').textContent=Math.round((map[cur]||0)+(map[cur-1]||0)*(1-(now%600000)/600000));
     }
+    renderDay(cb,now);
     var rec=d.recent||[],r='';
     rec.forEach(function(x){r+='<div class="kv"><span>'+esc(x.name)+' '+esc(x.initial)+'.</span><span>'+tf.format(new Date(x.at))+'</span></div>';});
     $('rec').innerHTML=r||'<div class="c g">NO SCANS YET</div>';
