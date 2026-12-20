@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BallHerTalk | Events Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#000;font:13px/1.6 "DejaVu Sans Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 46px}
+.c{text-align:center}.up{text-transform:uppercase}.g{color:#6b6b6b}
+h1{font-size:18px;letter-spacing:.04em;text-align:center}
+.sub{text-align:center;font-size:12px;margin-top:4px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:1px 0}.kv span:last-child{text-align:right}
+.sec{text-align:center;margin:26px 0 10px;letter-spacing:.12em;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap}
+.live{font-weight:700;letter-spacing:.12em}.live b{display:inline-block;width:9px;height:9px;background:#000;margin-right:7px}.live.on b{animation:bl 1.4s steps(2) infinite}.live.err b{background:#fff;border:1px solid #000}
+@keyframes bl{50%{opacity:.15}}
+select,button,input{font:inherit;color:#000;background:#fff;border:1px solid #000;padding:6px 10px;border-radius:0}
+button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{background:#000;color:#fff}
+.bar{height:14px;border:1px solid #000;margin:6px 0 4px}.bar i{display:block;height:100%;width:0;background:#000;transition:width .6s}
+.row{display:grid;grid-template-columns:54px 36px 1fr;gap:10px;align-items:center;padding:1px 0}.row .b{height:11px;background:#000}.row .n{text-align:right}
+.alert{border:1px solid #000;padding:8px 10px;margin:14px 0 0;text-align:center;font-weight:700;display:none}.alert.show{display:block}
+.rec .kv{border-bottom:1px solid #ddd;padding:3px 0}
+#msg{display:none;border:1px solid #000;padding:8px 10px;margin-bottom:12px;text-align:center}#msg.show{display:block}
+#gate{max-width:360px;margin:14vh auto 0;padding:0 16px;text-align:center}
+#gate input{width:100%;text-align:center;letter-spacing:.35em;margin:16px 0 10px;padding:12px}#gate button{width:100%;padding:12px}
+#gerr{min-height:20px;margin-top:10px;font-weight:700}
+.foot{margin-top:36px;border-top:1px solid #000;padding-top:10px;text-align:center;font-size:11px}
+.foot .by{font-family:"Work Sans",Arial,sans-serif;font-size:12px;margin-top:6px;letter-spacing:.03em}.by .l{color:#8c8c8c}.by b{letter-spacing:.06em}.by .t{color:#4d4d4d;letter-spacing:.06em}
+.hid{display:none!important}
+@media print{button,select,#lock{display:none}}
+</style>
+</head>
+<body>
+<div id="gate" class="c">
+  <h1>EVENTS DASHBOARD</h1><div class="sub g">BALLHERTALK &middot; DOOR SCANS</div>
+  <input id="pin" type="password" autocomplete="off" placeholder="PIN" aria-label="PIN">
+  <button id="go" type="button">OPEN DASHBOARD</button><div id="gerr" role="alert"></div>
+</div>
+
+<div class="wrap hid" id="app">
+  <div class="top">
+    <div><b>BALLHERTALK</b> &middot; EVENTS DASHBOARD</div>
+    <div class="live on" id="live"><b></b><span id="livetxt">LIVE</span></div>
+  </div>
+  <h1>DOOR SCAN DASHBOARD</h1>
+  <div class="sub up" id="evname"></div>
+  <div class="sub g">PROTEA HOTEL MIDRAND</div>
+  <div class="kv" style="margin-top:16px"><span>EVENT</span><span><select id="ev" aria-label="Event"></select></span></div>
+  <div class="kv"><span>EVENT DATE AND TIME</span><span id="evdate"></span></div>
+  <div class="kv"><span>LAST UPDATED (SAST)</span><span id="upd">-</span></div>
+  <div id="msg" role="status"></div>
+  <div class="alert" id="alert"></div>
+
+  <div class="sec">DOOR SCANS</div>
+  <div class="kv"><span>TICKETS ISSUED / CAPACITY</span><span id="kSold">-</span></div>
+  <div class="kv"><span>CHECKED IN</span><span id="kIn">-</span></div>
+  <div class="kv"><span>NOT YET SCANNED</span><span id="kLeft">-</span></div>
+  <div class="kv"><span>ARRIVED (% OF TICKETS ISSUED)</span><span id="kPct">-</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="kv"><span>SCANS IN THE LAST 10 MINUTES</span><span id="kRate">-</span></div>
+  <div class="kv"><span>FIRST SCAN</span><span id="kFirst">-</span></div>
+  <div class="kv"><span>LAST SCAN</span><span id="kLast">-</span></div>
+
+  <div class="sec">CHECK-INS PER 10 MINUTES</div>
+  <div id="hist"><div class="c g">NO SCANS YET</div></div>
+
+  <div class="sec">RECENT SCANS</div>
+  <div class="c g" style="margin-bottom:6px">LATEST 12 (FIRST NAME AND SURNAME INITIAL ONLY)</div>
+  <div class="rec" id="rec"><div class="c g">NO SCANS YET</div></div>
+
+  <div class="kv" style="margin-top:22px"><span class="g">REFRESHES EVERY 5 SECONDS</span><span><button id="lock" type="button">LOCK</button></span></div>
+  <div class="foot">
+    <div>Confidential &middot; This Product Contains Sensitive Attendee Data</div>
+    <div class="by"><span class="l">Audited and prepared by</span> <b>GIOTRADE</b> <span class="t">TECHNOLOGIES&reg;</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var URL='https://betoucohxzgsibocoqnb.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
+  var EVENTS=[
+    {slug:'colombe-vs-pirates-2026-12-20',name:'COLOMBE VS ORLANDO PIRATES FC WATCH PARTY',date:'20-12-2026 18:00'},
+    {slug:'simba-vs-pirates-2026-11-28',name:'SIMBA SC VS ORLANDO PIRATES FC WATCH PARTY',date:'29-11-2026 15:00'}
+  ];
+  var TZ='Africa/Johannesburg', pin='', ev=EVENTS[0], timer=null, last=null;
+  var $=function(i){return document.getElementById(i);};
+  var tf=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  var hf=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
+  var df=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function store(v){try{if(v===null)sessionStorage.removeItem('p');else sessionStorage.setItem('p',v);}catch(e){}}
+  function saved(){try{return sessionStorage.getItem('p')||'';}catch(e){return '';}}
+
+  EVENTS.forEach(function(e,i){var o=document.createElement('option');o.value=i;o.textContent=e.name.replace(' WATCH PARTY','');$('ev').appendChild(o);});
+
+  function fetchStats(){
+    return fetch(URL+'/rest/v1/rpc/dashboard_stats',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_event:ev.slug,p_pin:pin})})
+    .then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t);}catch(e){j=null;}
+      if(!r.ok){var m=(j&&(j.message||j.error))||t||('HTTP '+r.status),e=new Error(m);e.bad=/bad_pin/.test(m);throw e;}return j;});});
+  }
+  function agoTxt(ms){var s=Math.max(0,Math.round(ms/1000));if(s<60)return s+' SEC AGO';var m=Math.floor(s/60);return m<60?m+' MIN AGO':Math.floor(m/60)+' H '+String(m%60).padStart(2,'0')+' MIN AGO';}
+
+  function render(d){
+    var sold=d.sold,inn=d.checked_in,left=Math.max(0,sold-inn),pct=sold?Math.round(inn/sold*100):0,now=Date.parse(d.server_time)||Date.now();
+    $('evname').textContent=ev.name;$('evdate').textContent=ev.date;
+    $('kSold').textContent=sold+' / '+(d.capacity==null?'-':d.capacity);
+    $('kIn').textContent=inn;$('kLeft').textContent=left;$('kPct').textContent=pct+'%';$('bar').style.width=pct+'%';
+    $('kFirst').textContent=d.first_checkin?df.format(new Date(d.first_checkin)):'-';
+    $('kLast').textContent=d.last_checkin?df.format(new Date(d.last_checkin))+'  ('+agoTxt(now-Date.parse(d.last_checkin))+')':'-';
+    var cb=d.checkins_by_10min||[],map={},i;
+    if(!cb.length){$('hist').innerHTML='<div class="c g">NO SCANS YET</div>';$('kRate').textContent='0';}
+    else{
+      for(i=0;i<cb.length;i++)map[Math.round(Date.parse(cb[i].t)/600000)]=cb[i].n;
+      var a=Math.round(Date.parse(cb[0].t)/600000),b=Math.max(Math.round(Date.parse(cb[cb.length-1].t)/600000),Math.floor(now/600000)),max=1,h='';
+      if(b-a<5)a=b-5;for(i=a;i<=b;i++)if((map[i]||0)>max)max=map[i];
+      for(i=a;i<=b;i++){var n=map[i]||0;h+='<div class="row"><span>'+hf.format(new Date(i*600000))+'</span><span class="n">'+n+'</span><span><div class="b" style="width:'+(n/max*100)+'%"></div></span></div>';}
+      $('hist').innerHTML=h;
+      var cur=Math.floor(now/600000);$('kRate').textContent=Math.round((map[cur]||0)+(map[cur-1]||0)*(1-(now%600000)/600000));
+    }
+    var rec=d.recent||[],r='';
+    rec.forEach(function(x){r+='<div class="kv"><span>'+esc(x.name)+' '+esc(x.initial)+'.</span><span>'+tf.format(new Date(x.at))+'</span></div>';});
+    $('rec').innerHTML=r||'<div class="c g">NO SCANS YET</div>';
+    // warn when scanning goes quiet during the event window
+    var al=$('alert'),mins=d.last_checkin?(now-Date.parse(d.last_checkin))/60000:null,start=Date.parse(ev.date.replace(/(\d\d)-(\d\d)-(\d{4}) (\d\d:\d\d)/,'$3-$2-$1T$4:00+02:00'));
+    if(inn>0&&mins>15&&now>start&&now<start+6*3600000&&left>0){al.textContent='NO SCANS FOR '+Math.floor(mins)+' MINUTES. CHECK THAT THE DOOR TEAM IS STILL SCANNING.';al.classList.add('show');}else al.classList.remove('show');
+    last=Date.now();$('upd').textContent=tf.format(new Date());
+    $('live').className='live on';$('livetxt').textContent='LIVE';$('msg').className='';
+  }
+  function poll(){fetchStats().then(render).catch(function(e){
+    if(e.bad){lock('INCORRECT PIN.');return;}
+    $('live').className='live err';$('livetxt').textContent='RECONNECTING';$('msg').textContent='CONNECTION PROBLEM. SHOWING THE LAST NUMBERS. RETRYING EVERY 5 SECONDS.';$('msg').className='show';});}
+  function start(){$('gate').classList.add('hid');$('app').classList.remove('hid');poll();timer=setInterval(poll,5000);}
+  function lock(m){store(null);pin='';if(timer){clearInterval(timer);timer=null;}$('app').classList.add('hid');$('gate').classList.remove('hid');$('gerr').textContent=m||'';$('pin').value='';$('go').disabled=false;$('pin').focus();}
+  function tryPin(){var v=$('pin').value.trim();if(!v){$('gerr').textContent='ENTER THE PIN.';return;}pin=v;$('go').disabled=true;$('gerr').textContent='';
+    fetchStats().then(function(d){store(pin);start();render(d);}).catch(function(e){$('go').disabled=false;$('gerr').textContent=e.bad?'INCORRECT PIN.':'COULD NOT REACH THE SERVER. CHECK YOUR INTERNET.';});}
+  $('go').addEventListener('click',tryPin);$('pin').addEventListener('keydown',function(e){if(e.key==='Enter')tryPin();});
+  $('lock').addEventListener('click',function(){lock('');});
+  $('ev').addEventListener('change',function(){ev=EVENTS[+this.value];if(timer)poll();});
+  var s=saved();if(s){pin=s;$('pin').value=s;tryPin();}
+})();
+</script>
+</body>
+</html>
