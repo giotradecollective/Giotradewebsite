@@ -109,6 +109,7 @@ button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{backgrou
   var hh=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'});
   var dk=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
   function pad(n){return (n<10?'0':'')+n;}
+  function dayBounds(){var k=ev.date.slice(6,10)+'-'+ev.date.slice(3,5)+'-'+ev.date.slice(0,2),s=Date.parse(k+'T00:00:00+02:00');return [s,s+86400000];}
   function renderDay(cb,now){
     var key=ev.date.slice(6,10)+'-'+ev.date.slice(3,5)+'-'+ev.date.slice(0,2),H=[],i,other=0,max=1,pk=-1,c='',l='';
     for(i=0;i<24;i++)H.push(0);
@@ -142,18 +143,19 @@ button{cursor:pointer;font-weight:700;letter-spacing:.06em}button:hover{backgrou
     $('kSold').textContent=sold+' / '+(d.capacity==null?'-':d.capacity);
     $('kIn').textContent=inn;$('kLeft').textContent=left;$('kPct').textContent=pct+'%';$('bar').style.width=pct+'%';
     $('kFirst').textContent=d.first_checkin?df.format(new Date(d.first_checkin)):'-';
-    $('kLast').textContent=d.last_checkin?df.format(new Date(d.last_checkin))+'  ('+agoTxt(now-Date.parse(d.last_checkin))+')':'-';
-    var cb=d.checkins_by_10min||[],map={},i;
+    var db=dayBounds();
+    $('kLast').textContent=d.last_checkin?df.format(new Date(d.last_checkin))+(now<db[1]?'  ('+agoTxt(now-Date.parse(d.last_checkin))+')':''):'-';
+    var all=d.checkins_by_10min||[],map={},i,cb=all.filter(function(x){var t=Date.parse(x.t);return t>=db[0]&&t<db[1];});
     if(!cb.length){$('hist').innerHTML='<div class="c g">NO SCANS YET</div>';$('kRate').textContent='0';}
     else{
       for(i=0;i<cb.length;i++)map[Math.round(Date.parse(cb[i].t)/600000)]=cb[i].n;
-      var a=Math.round(Date.parse(cb[0].t)/600000),b=Math.max(Math.round(Date.parse(cb[cb.length-1].t)/600000),Math.floor(now/600000)),max=1,h='';
+      var a=Math.round(Date.parse(cb[0].t)/600000),b=Math.max(Math.round(Date.parse(cb[cb.length-1].t)/600000),Math.min(Math.floor(now/600000),Math.floor((db[1]-1)/600000))),max=1,h='';
       if(b-a<5)a=b-5;for(i=a;i<=b;i++)if((map[i]||0)>max)max=map[i];
       for(i=a;i<=b;i++){var n=map[i]||0;h+='<div class="row"><span>'+hf.format(new Date(i*600000))+'</span><span class="n">'+n+'</span><span><div class="b" style="width:'+(n/max*100)+'%"></div></span></div>';}
       $('hist').innerHTML=h;
       var cur=Math.floor(now/600000);$('kRate').textContent=Math.round((map[cur]||0)+(map[cur-1]||0)*(1-(now%600000)/600000));
     }
-    renderDay(cb,now);
+    renderDay(all,now);
     var rec=d.recent||[],r='';
     rec.forEach(function(x){r+='<div class="kv"><span>'+esc(x.name)+' '+esc(x.initial)+'.</span><span>'+tf.format(new Date(x.at))+'</span></div>';});
     $('rec').innerHTML=r||'<div class="c g">NO SCANS YET</div>';
