@@ -82,6 +82,14 @@
   </div>
 </section>
 
+<div class="ed-intro">
+  <div class="ed-hero">
+    <div class="ed-hero__a">Stay <span class="ed-rule"></span> Informed<br>Stay Ahead</div>
+    <div class="ed-hero__b">Giotrade<br>Network</div>
+  </div>
+  <div class="ed-strip"><a href="#services">Equities</a><a href="#services">Fixed income</a><a href="#services">Currencies</a><a href="#services">Commodities</a></div>
+</div>
+
 <section class="section" id="news">
   <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">GIOTRADE Network: Market Insights and Analysis</h1>
   <div class="news-masthead">
@@ -251,7 +259,7 @@
   <p class="section__body" style="max-width:660px;">Financial research and market intelligence for individuals, businesses and institutions, covering equities, fixed income, currencies, commodities and the wider economy.</p>
   <p class="section__body" style="max-width:660px;margin-top:16px;">We turn complex market developments into clear, actionable insights. Our research also informs the investment strategies, portfolio decisions and risk management solutions of <a href="/investment-solutions" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">GIOTRADE Investment Solutions</a>.</p>
   <div class="nw-actions">
-    <a href="mailto:info@giotradegroup.co.za?subject=Research%20request" class="btn-findout"><span>Commission Research</span></a>
+    <a href="mailto:network@giotradegroup.co.za?subject=Commission%20research&amp;body=Hello%20GIOTRADE%20team%2C%0D%0A%0D%0AI%20would%20like%20to%20commission%20research%20on%3A%0D%0A%0D%0AName%3A%0D%0ACompany%3A%0D%0AContact%20number%3A%0D%0A%0D%0AKind%20regards" class="btn-findout"><span>Commission Research</span></a>
   </div>
 
   <div class="nw-grid">
@@ -292,7 +300,7 @@
     </div>
     </div>
     <div class="nw-actions">
-      <a href="mailto:info@giotradegroup.co.za?subject=Research%20request" class="btn-findout"><span>Request Research</span></a>
+      <a href="mailto:network@giotradegroup.co.za?subject=Research%20request&amp;body=Hello%20GIOTRADE%20team%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20research%20on%3A%0D%0A%0D%0AName%3A%0D%0ACompany%3A%0D%0AContact%20number%3A%0D%0A%0D%0AKind%20regards" class="btn-findout"><span>Request Research</span></a>
     </div>
   </div>
 </section>
@@ -312,7 +320,7 @@
   <div class="section__label">Get In Touch</div>
   <h2 class="section__title" style="text-align:center;max-width:480px;">Have a question we can research?</h2>
   <p class="section__body" style="text-align:center;margin-bottom:36px;">Tell us what you need to know and we will discuss how we can help.</p>
-  <a href="mailto:info@giotradegroup.co.za" class="btn-findout"><span>Contact Us</span></a>
+  <a href="mailto:network@giotradegroup.co.za?subject=Website%20enquiry&amp;body=Hello%20GIOTRADE%20team%2C%0D%0A%0D%0AI%20would%20like%20to%20get%20in%20touch%20about%3A%0D%0A%0D%0AName%3A%0D%0ACompany%3A%0D%0AContact%20number%3A%0D%0A%0D%0AKind%20regards" class="btn-findout"><span>Contact Us</span></a>
 </section>
 <footer><div data-nosnippet style="display:contents">
     <div style="flex: 1; min-width: 300px;">
@@ -831,5 +839,33 @@
 </script>
 
 <script src="/assets/article-views.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap');
+:root{--ink:#0e1a14;--sage:#d6dad4;--green:#1f3d2e;--paper:#f6f7f5}
+.hero--sub{background:var(--ink)!important}
+.ed-intro,#news,#services,#contact{font-family:'Inter Tight',Arial,sans-serif}
+.ed-intro{background:var(--sage);padding:20px clamp(14px,3vw,40px) 0;color:var(--ink);overflow:hidden}
+.ed-hero{min-height:clamp(380px,56vw,620px);border-radius:14px;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+ background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.05) 18px,rgba(0,0,0,.18) 24px),radial-gradient(circle at 68% 30%,#6f8f7c,transparent 55%),linear-gradient(120deg,#0e1a14,#2b4a3a)}
+.ed-hero__a,.ed-hero__b{font-size:clamp(2.4rem,7vw,6rem);font-weight:500;line-height:1;letter-spacing:-.03em}
+.ed-hero__b{align-self:flex-end;text-align:right}
+.ed-rule{display:inline-block;width:1.6em;height:3px;background:currentColor;vertical-align:middle}
+.ed-strip{display:flex;gap:clamp(24px,5vw,64px);overflow-x:auto;white-space:nowrap;padding:28px 0}
+.ed-strip a{color:var(--ink);text-decoration:none;font-size:clamp(1.8rem,4vw,3.2rem);font-weight:500;letter-spacing:-.02em}
+.ed-strip a:hover{color:#4d7a62}
+#news,#services{background:var(--sage)!important;color:var(--ink)!important}
+#contact{background:var(--paper)!important}
+#news :is(.news-masthead__brand,.news-masthead__brand span,.news-masthead__tagline,.news-masthead__meta,.nw-more h2,.news-subscribe__text h3,.news-subscribe__text p){color:var(--ink)!important}
+#news :is(.news-featured,.news-card,.news-subscribe),#services .nw-commission{background:var(--paper)!important;border:0!important;border-radius:14px!important;color:var(--ink)!important}
+#news .news-featured,#news .news-subscribe{padding:clamp(22px,3vw,40px)!important}
+#news .news-featured *:not(a),#news .news-card *{color:var(--ink)!important}
+#news .news-card{padding:24px!important}
+#news :is(.news-feat-headline,.news-card__title),#services :is(.section__title,h3),#contact .section__title{font-family:'Inter Tight',Arial,sans-serif!important;font-weight:500!important;letter-spacing:-.02em;color:var(--ink)!important}
+#services .section__title,#contact .section__title{font-size:clamp(2rem,5vw,4rem)!important;line-height:1.05}
+#news :is(.news-feat-cta,.news-subscribe__btn,.nw-arrows button),#services .btn-findout,#contact .btn-findout{border-radius:99px!important;border:1px solid var(--ink)!important}
+#news .news-feat-cta{display:inline-block;padding:11px 24px;color:var(--ink)!important;background:transparent!important}
+#news .news-subscribe__btn{background:var(--ink)!important;color:#fff!important}
+#news .news-subscribe__input{background:#fff!important;color:var(--ink)!important;border:1px solid #aab3ac!important;border-radius:99px!important;margin-right:8px;min-width:0}
+</style>
 </body>
 </html>
