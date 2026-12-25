@@ -737,23 +737,31 @@
   })();
 </script>
 
-<style id="warm-brown">
-:root{--white:#f6ecdf;}
-html,body,.hero,.section,footer{background:#2b1e17 !important;color:#f6ecdf;}
-.section--alt,footer{background:#34251c !important;}
-nav,.nav__mobile-panel,.market-ticker,#cookie-banner,.modal-box{background:#241912 !important;}
-.section__title,.ab-block h3,.stat__number{color:#f6ecdf !important;}
-.section__body,.svc-panel__teaser,.svc-panel__full p,.svc-panel__points li{color:#d8c6b3 !important;}
-.section__label,.stat__label{color:#d3a87c !important;}
-.ab-block{background:#3a291f;border:none !important;border-radius:18px;padding:28px !important;box-shadow:0 10px 30px rgba(20,10,5,.25);}
-.svc-tab{border-color:rgba(211,168,124,.35) !important;}
-.svc-tab.is-active{background:#d3a87c !important;border-color:#d3a87c !important;}
-.svc-tab.is-active .svc-tab__title{color:#2b1e17 !important;}
-.btn-findout,.nav__cta{border-color:#d3a87c !important;border-radius:999px !important;overflow:hidden;}
-.footer__copy,.footer__copy a,.footer__links a{color:#bda892 !important;}
+<style id="warm-neutral">
+:root{--ink:#2c2a27;--soft:#5f5a53;--tan:#8a6a45}
+html,body,.section,#about,#contact{background:#f6f3ee !important;color:var(--ink) !important}
+.section--alt,#markets{background:#e9e3da !important}
+.hero,nav,.nav__mobile-panel,.market-ticker,#cookie-banner,.modal-box,footer{background:#2c2a27 !important;color:#f6f3ee}
+#about :is(h2,h3,.stat__number),#markets :is(h2,h3),#contact h2,.section__title{color:var(--ink) !important}
+#about :is(p,li,.stat__label,.section__body),#contact p,#markets :is(.svc-panel__teaser,.svc-panel__full p,.svc-panel__points li,.svc-pt-num){color:var(--soft) !important}
+.section .section__label{color:var(--tan) !important;opacity:1}
+.ab-block{background:#fff;border:0 !important;border-radius:14px;padding:28px !important}
+#about :is(.stats,.stat),#markets .svc-panel,#markets .svc-panel__points{border-color:#d3cabd !important}
+#markets .svc-tab{border-color:#b9ad9c !important;background:#f6f3ee !important}
+#markets .svc-tab__title{color:var(--ink) !important}
+#markets .svc-tab.is-active{background:var(--ink) !important;border-color:var(--ink) !important}
+#markets .svc-tab.is-active .svc-tab__title{color:#f6f3ee !important}
+#markets .svc-section-bg::before{filter:invert(1);opacity:.18}
+.btn-findout{border-color:var(--tan) !important;border-radius:999px !important;overflow:hidden}
+.section .btn-findout,.section .btn-findout span{color:var(--ink) !important}
+.section .btn-findout:hover{background:var(--ink) !important}
+.section .btn-findout:hover,.section .btn-findout:hover span{color:#f6f3ee !important}
+.section .btn-findout::before,.section .btn-findout::after{display:none}
+.footer__copy,.footer__copy a,.footer__links a{color:#bdb6ac !important}
 </style>
 <style>nav a.nav__cta,nav a.nav__cta::before,nav a.nav__cta::after{border-radius:0 !important}nav a.nav__cta{border:1px solid #777 !important}</style>
 <style>#svc-read{display:none!important}#svc-full{max-height:none!important;opacity:1!important;overflow:visible!important;margin-top:22px;transition:none}
 #markets{position:relative;overflow:hidden}#markets .svc-section-bg{position:static;overflow:visible}#markets .svc-section-bg::before{inset:0;background-size:cover}</style>
+<style>#about div[style*="color:#fff"]{color:#2c2a27 !important}#about div[style*="color:#fff"] span{color:#5f5a53 !important}#about div[style*="rgba(255,255,255,0.5)"]{color:#8a6a45 !important}</style>
 </body>
 </html>
