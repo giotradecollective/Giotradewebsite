@@ -121,6 +121,7 @@
     </div>
   </div>
 </section>
+<div class="map-flow">
 <section class="section section--alt" id="markets">
   <div class="svc-section-bg">
   <div id="services" class="section__label">What We Do For You</div>
@@ -294,6 +295,7 @@
   <p class="section__body" style="text-align:center;margin-bottom:36px;">Our advisors are ready to discuss how we can tailor a strategy to your goals.</p>
   <a href="mailto:info@giotradegroup.co.za" class="btn-findout"><span>Contact Us</span></a>
 </section>
+</div>
 <footer><div data-nosnippet style="display:contents">
     <div style="flex: 1; min-width: 300px;">
       <div class="footer__wordmark">GIOTRADE<sup style="font-size:.55rem;vertical-align:super;font-weight:300;">&reg;</sup></div>
@@ -765,5 +767,11 @@ html,body,.section,#about,#contact{background:#f6f3ee !important;color:var(--ink
 <style>#about div[style*="color:#fff"]{color:#2c2a27 !important}#about div[style*="color:#fff"] span{color:#5f5a53 !important}#about div[style*="rgba(255,255,255,0.5)"]{color:#8a6a45 !important}</style>
 <style>#markets :is(.svc-panel__teaser,.svc-panel__full p,.svc-panel__points li,.svc-pt-num){font-weight:400 !important;color:#2c2a27 !important}#markets .svc-section-bg::before{opacity:.1 !important}#about :is(p,li,.section__body),#contact p{font-weight:400 !important;color:#3d3a35 !important}</style>
 <style>#contact{background:#e9e3da !important}#contact::before,#contact::after{display:none !important}</style>
+<style>
+.map-flow{position:relative;overflow:hidden;background:#e9e3da}
+.map-flow::before{content:'';position:absolute;inset:0;background:url('world-map-bg.png') center/cover no-repeat;filter:invert(1);opacity:.1;pointer-events:none}
+.map-flow > section{position:relative;background:transparent !important}
+.map-flow #markets .svc-section-bg::before{display:none}
+</style>
 </body>
 </html>
