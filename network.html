@@ -108,7 +108,21 @@
     </div>
   </div>
 
-    <div class="news-grid" data-nosnippet>
+    <style>
+    .nw-more{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:56px 0 20px;}
+    .nw-more h2{font-size:1.6rem;font-weight:300;margin:0;}
+    .nw-arrows button{width:42px;height:42px;border-radius:50%;background:none;color:inherit;cursor:pointer;margin-left:8px;border:1px solid color-mix(in srgb, currentColor 30%, transparent);}
+    #news .news-grid{display:flex !important;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:14px;}
+    #news .news-grid .news-card{flex:0 0 min(82%,calc((100% - 48px)/3));min-width:260px;scroll-snap-align:start;}
+  </style>
+  <div class="nw-more">
+    <h2>Explore more</h2>
+    <div class="nw-arrows">
+      <button type="button" aria-label="Previous articles" onclick="document.querySelector('#news .news-grid').scrollBy({left:-this.closest('#news').querySelector('.news-card').offsetWidth-24})">&larr;</button>
+      <button type="button" aria-label="Next articles" onclick="document.querySelector('#news .news-grid').scrollBy({left:this.closest('#news').querySelector('.news-card').offsetWidth+24})">&rarr;</button>
+    </div>
+  </div>
+  <div class="news-grid" data-nosnippet>
       <a class="news-card" href="/news/the-worlds-chip-war-why-semiconductors-have-become-a-strategic-economic-weapon">
         <div class="news-card__meta"><div class="news-card__cat">Tech &amp; Economy</div><div class="news-card__date">27 November 2026</div><div class="news-card__issue">Issue 14</div></div>
         <div class="news-card__title">The World&rsquo;s Chip War: Why Semiconductors Have Become a Strategic Economic Weapon</div>
@@ -197,7 +211,7 @@
 
   <div class="news-subscribe">
     <div class="news-subscribe__text">
-      <h3>Stay ahead of the market.</h3>
+      <h3>Join our community of thousands of well-informed readers.</h3>
       <p>Get each new issue of Giotrade Network delivered directly to your inbox, every week.</p>
     </div>
     <div class="news-subscribe__form">
@@ -212,10 +226,90 @@
 </div>
   </div>
 </section>
+<section class="section" id="services" style="padding-bottom:30px;">
+  <style>
+    #services{background:#fff;color:#0d1216;}
+    #services .section__title,#services .nw-item h3{color:#0d1216;}
+    #services .section__body{color:#4a5358;}
+    #services .section__label{color:#0C2340;opacity:1;}
+    #services .btn-findout,#services .btn-findout span{color:#0C2340;}
+    #services .btn-findout{border-color:#0C2340;}
+    #services .btn-findout:hover,#services .btn-findout:hover span{color:#fff;background-color:transparent;}
+    #services .btn-findout:hover{background:#0C2340;}
+    #services .btn-findout::before,#services .btn-findout::after{display:none;}
+    .nw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px;margin-top:40px;}
+    .nw-item{border-top:1px solid color-mix(in srgb, currentColor 22%, transparent);padding-top:22px;}
+    .nw-item h3{font-size:1.15rem;font-weight:400;color:inherit;margin-bottom:12px;}
+    .nw-commission{margin-top:64px;padding:40px;border:1px solid color-mix(in srgb, currentColor 22%, transparent);}
+    .nw-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px;}
+    @media (max-width:640px){.nw-commission{padding:26px 20px;}}
+  </style>
+  <div class="section__label">Global Financial Research &amp; Market Intelligence</div>
+  <h2 class="section__title" style="max-width:720px;">Research that helps you decide.</h2>
+  <p class="section__body" style="max-width:660px;">Financial research and market intelligence for individuals, businesses and institutions, covering equities, fixed income, currencies, commodities and the wider economy.</p>
+  <p class="section__body" style="max-width:660px;margin-top:16px;">We turn complex market developments into clear, actionable insights. Our research also informs the investment strategies, portfolio decisions and risk management solutions of <a href="/investment-solutions" style="color:inherit;text-decoration:underline;text-underline-offset:4px;">GIOTRADE Investment Solutions</a>.</p>
+  <div class="nw-actions">
+    <a href="mailto:info@giotradegroup.co.za?subject=Research%20request" class="btn-findout"><span>Commission Research</span></a>
+  </div>
+
+  <div class="nw-grid">
+    <div class="nw-item">
+      <h3>Economic analysis</h3>
+      <p class="section__body">What is happening in the economy, and what it could mean for you or your business.</p>
+    </div>
+    <div class="nw-item">
+      <h3>Investment research</h3>
+      <p class="section__body">In-depth work on markets and asset classes to support better informed decisions.</p>
+    </div>
+    <div class="nw-item">
+      <h3>Market commentary</h3>
+      <p class="section__body">Clear views on the developments moving global markets.</p>
+    </div>
+    <div class="nw-item">
+      <h3>Financial education</h3>
+      <p class="section__body">Complex market ideas explained in a way you can use.</p>
+    </div>
+  </div>
+
+  <div class="nw-commission">
+    <div class="section__label">Commissioned Research</div>
+    <h2 class="section__title" style="max-width:640px;">Need research on a specific asset or business?</h2>
+    <p class="section__body" style="max-width:640px;">Firms can commission us to research any asset class, business or market question.</p>
+    <div class="nw-grid">
+    <div class="nw-item">
+      <h3>1. Tell us the question</h3>
+      <p class="section__body">Share what you need to know and the decision it will support.</p>
+    </div>
+    <div class="nw-item">
+      <h3>2. Agree the scope</h3>
+      <p class="section__body">We confirm what the research will cover, the timeline and the fee.</p>
+    </div>
+    <div class="nw-item">
+      <h3>3. Receive your report</h3>
+      <p class="section__body">You get our findings in a clear, written report.</p>
+    </div>
+    </div>
+    <div class="nw-actions">
+      <a href="mailto:info@giotradegroup.co.za?subject=Research%20request" class="btn-findout"><span>Request Research</span></a>
+    </div>
+  </div>
+</section>
+<style>
+  #contact{background:#fff !important;color:#0d1216;}
+  #contact::before{filter:invert(1) brightness(1.25) !important;opacity:.09 !important;}
+  #contact .section__title{color:#0d1216;}
+  #contact .section__body{color:#4a5358;}
+  #contact .section__label{color:#0C2340;opacity:1;}
+  #contact .btn-findout,#contact .btn-findout span{color:#0C2340;}
+  #contact .btn-findout{border-color:#0C2340;}
+  #contact .btn-findout:hover{background:#0C2340;}
+  #contact .btn-findout:hover span{color:#fff;}
+  #contact .btn-findout::before,#contact .btn-findout::after{display:none;}
+</style>
 <section class="section" id="contact" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
   <div class="section__label">Get In Touch</div>
-  <h2 class="section__title" style="text-align:center;max-width:480px;">Ready to start your investment journey?</h2>
-  <p class="section__body" style="text-align:center;margin-bottom:36px;">Our advisors are ready to discuss how we can tailor a strategy to your goals.</p>
+  <h2 class="section__title" style="text-align:center;max-width:480px;">Have a question we can research?</h2>
+  <p class="section__body" style="text-align:center;margin-bottom:36px;">Tell us what you need to know and we will discuss how we can help.</p>
   <a href="mailto:info@giotradegroup.co.za" class="btn-findout"><span>Contact Us</span></a>
 </section>
 <footer><div data-nosnippet style="display:contents">
