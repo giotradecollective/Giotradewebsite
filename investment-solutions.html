@@ -770,7 +770,7 @@ html,body,.section,#about,#contact{background:#f6f3ee !important;color:var(--ink
 <style>
 .map-flow{position:relative;overflow:hidden;background:#e9e3da}
 .map-flow::before{content:'';position:absolute;inset:0;background:url('world-map-bg.png') center/cover no-repeat;filter:invert(1);opacity:.1;pointer-events:none}
-.map-flow > section{position:relative;background:transparent !important}
+.map-flow > section:is(#markets,#contact){position:relative;background:transparent !important}
 .map-flow #markets .svc-section-bg::before{display:none}
 </style>
 </body>
