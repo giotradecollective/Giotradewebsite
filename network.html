@@ -87,7 +87,7 @@
     <div class="ed-hero__a">Stay <span class="ed-rule"></span> Informed<br>Stay Ahead</div>
     <div class="ed-hero__b">Giotrade<br>Network</div>
   </div>
-  <div class="ed-strip"><a href="#news" data-topic="Economy">Economy</a><a href="#news" data-topic="Fixed income">Fixed income</a><a href="#news" data-topic="Currencies">Currencies</a><a href="#news" data-topic="Commodities">Commodities</a></div>
+  <div class="ed-strip"><span>Economy</span><span>Fixed income</span><span>Currencies</span><span>Commodities</span></div>
 </div>
 
 <section class="section" id="news">
@@ -132,7 +132,7 @@
   </div>
   <div class="news-grid" data-nosnippet>
       <a class="news-card" href="/news/the-worlds-chip-war-why-semiconductors-have-become-a-strategic-economic-weapon">
-        <div class="news-card__meta"><div class="news-card__cat">Economy</div><div class="news-card__date">27 November 2026</div><div class="news-card__issue">Issue 14</div></div>
+        <div class="news-card__meta"><div class="news-card__cat">Tech &amp; Economy</div><div class="news-card__date">27 November 2026</div><div class="news-card__issue">Issue 14</div></div>
         <div class="news-card__title">The World&rsquo;s Chip War: Why Semiconductors Have Become a Strategic Economic Weapon</div>
         <p class="news-card__excerpt">Semiconductors power the modern world, from smartphones and vehicles to artificial intelligence. As the US and China compete for control of chip technology, these tiny components are becoming increasingly important to global economic and geopolitical power.</p>
         <span class="news-card__link">Read</span>
@@ -851,8 +851,7 @@
 .ed-hero__b{align-self:flex-end;text-align:right}
 .ed-rule{display:inline-block;width:1.6em;height:3px;background:currentColor;vertical-align:middle}
 .ed-strip{display:flex;gap:clamp(24px,5vw,64px);overflow-x:auto;white-space:nowrap;padding:28px 0}
-.ed-strip a{color:var(--ink);text-decoration:none;font-size:clamp(1.8rem,4vw,3.2rem);font-weight:500;letter-spacing:-.02em}
-.ed-strip a:hover{color:#4d7a62}
+.ed-strip span{color:var(--ink);text-decoration:none;font-size:clamp(1.8rem,4vw,3.2rem);font-weight:500;letter-spacing:-.02em}
 #news,#services{background:var(--sage)!important;color:var(--ink)!important}
 #contact{background:var(--paper)!important}
 #news :is(.news-masthead__brand,.news-masthead__brand span,.news-masthead__tagline,.news-masthead__meta,.nw-more h2,.news-subscribe__text h3,.news-subscribe__text p){color:var(--ink)!important}
@@ -867,29 +866,7 @@
 #news .news-subscribe__btn{background:var(--ink)!important;color:#fff!important}
 #news .news-subscribe__input{background:#fff!important;color:var(--ink)!important;border:1px solid #aab3ac!important;border-radius:99px!important;margin-right:8px;min-width:0}
 </style>
-<style>#news .news-card[hidden]{display:none!important}.ed-strip a[aria-current]{text-decoration:underline;text-underline-offset:10px}</style>
-<script>
-(function(){
-  var links=document.querySelectorAll('.ed-strip a'),cards=document.querySelectorAll('#news .news-card'),
-      grid=document.querySelector('#news .news-grid'),head=document.querySelector('.nw-more h2'),
-      note=document.createElement('p'),all=document.createElement('a');
-  all.href='#news';all.textContent='Show all articles';all.hidden=true;all.style.cssText='display:none;margin:0 0 16px;color:inherit';
-  note.hidden=true;
-  grid.before(all,note);
-  function show(topic){
-    var n=0;
-    cards.forEach(function(c){c.hidden=!!topic&&c.querySelector('.news-card__cat').textContent.trim()!==topic;if(!c.hidden)n++;});
-    links.forEach(function(a){a.dataset.topic===topic?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');});
-    head.textContent=topic?topic+' articles':'Explore more';
-    all.style.display=topic?'inline-block':'none';all.hidden=!topic;
-    note.hidden=n>0;
-    note.innerHTML=n?'':'No '+topic.toLowerCase()+' articles yet. <a href="#services" style="color:inherit">Ask us to research it.</a>';
-    grid.scrollLeft=0;
-    document.querySelector('.nw-more').scrollIntoView({behavior:'smooth'});
-  }
-  links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.topic);});});
-  all.addEventListener('click',function(e){e.preventDefault();show('');});
-})();
-</script>
+
+<style>.ed-strip{flex-wrap:wrap;justify-content:space-between;gap:12px 24px;overflow:visible}.ed-strip span{font-size:clamp(1.25rem,3.2vw,2.8rem)}</style>
 </body>
 </html>
