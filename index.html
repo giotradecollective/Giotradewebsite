@@ -336,7 +336,7 @@
       <ul class="footer__links">
         <li><a href="/privacy" onclick="document.getElementById('popia-modal').style.display='flex';return false;">Privacy Policy</a></li>
         <li><a href="/terms" onclick="document.getElementById('tou-modal').style.display='flex';return false;">Terms of Use</a></li>
-        <li><a href="#disclaimer">Disclaimer</a></li>
+        <li><a href="#disclaimer" onclick="document.getElementById('disclaimer-modal').style.display='flex';return false;">Disclaimer</a></li>
       </ul>
     </div>
 
@@ -378,6 +378,45 @@
     </div>
     <div class="modal-section-title">8. Acceptance and Acknowledgment</div>
     <div class="modal-body"><div class="modal-highlight">By engaging with GIOTRADE Group (Pty) Ltd or any of its subsidiaries, entering into an investment management agreement, or otherwise providing personal information to the Firm, you acknowledge that you have read, understood, and expressly consent to the processing of your personal information in accordance with this Policy.</div></div>
+    <div class="modal-footer-note">&copy; 2026 GIOTRADE Group (Pty) Ltd</div>
+  </div>
+</div>
+
+<!-- DISCLAIMER MODAL -->
+<div id="disclaimer-modal" class="modal-overlay" data-nosnippet onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('disclaimer-modal').style.display='none'">&#x2715; Close</button>
+    <div class="modal-label">Legal &amp; Compliance</div>
+    <h2 class="modal-title">Disclaimer</h2>
+    <p class="modal-sub">GIOTRADE Group (Pty) Ltd</p>
+    <div class="modal-divider"></div>
+    <div class="modal-section-title">1. About GIOTRADE Group</div>
+    <div class="modal-body"><p>GIOTRADE Group (Pty) Ltd (Registration No. 2026/608936/07) is a diversified global holding company incorporated in the Republic of South Africa.</p></div>
+    <div class="modal-section-title">2. Regulatory Information</div>
+    <div class="modal-body"><p>Its subsidiary, GIOTRADE Investment Solutions LLC, is incorporated in Delaware, United States (File No. 6894721) and operates under the supervision of an authorised Financial Services Provider in accordance with the Financial Advisory and Intermediary Services Act, 2002 (FAIS Act) (FSP No. 47692).</p></div>
+    <div class="modal-section-title">3. No Financial Advice</div>
+    <div class="modal-body"><p>Information provided on this website is for general informational and educational purposes only and does not constitute financial, investment, legal or tax advice.</p></div>
+    <div class="modal-section-title">4. No Offer or Solicitation</div>
+    <div class="modal-body"><p>Nothing on this website constitutes a solicitation or offer to buy or sell any financial instrument.</p></div>
+    <div class="modal-section-title">5. Investment Risk</div>
+    <div class="modal-body"><div class="modal-highlight">All investments carry risk, including the possible loss of capital. Trading leveraged products, derivatives, commodities, foreign exchange and cryptocurrencies carries a high level of risk and may not be suitable for all investors. Past performance is not indicative of future results.</div></div>
+    <div class="modal-section-title">6. Research and Market Commentary</div>
+    <div class="modal-body"><p>Research, articles and market commentary reflect views at the time of publication. They may change without notice, are general in nature and do not take your personal circumstances into account. Any forecasts are not guarantees of future outcomes.</p></div>
+    <div class="modal-section-title">7. Market Data</div>
+    <div class="modal-body"><p>Prices and other market data shown on this website, including the ticker, are for information only. They may be delayed, incomplete or inaccurate and should not be relied on for trading decisions.</p></div>
+    <div class="modal-section-title">8. Accuracy of Information</div>
+    <div class="modal-body"><p>Website content is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;, without warranties of any kind, including as to its accuracy or completeness.</p></div>
+    <div class="modal-section-title">9. Third-Party Links</div>
+    <div class="modal-body"><p>This website may link to third-party websites and services. GIOTRADE Group (Pty) Ltd does not control them and is not responsible for their content, security or accuracy.</p></div>
+    <div class="modal-section-title">10. Limitation of Liability</div>
+    <div class="modal-body"><p>To the fullest extent permitted by law, GIOTRADE Group (Pty) Ltd and its subsidiaries accept no liability for any direct or indirect loss or damage arising from reliance on information provided on this website.</p></div>
+    <div class="modal-section-title">11. Contact Information</div>
+    <div class="modal-body">
+      <div class="modal-contact-box">
+        <p><strong>Email:</strong> <a href="mailto:info@giotradegroup.co.za" style="color:rgba(255,255,255,0.6);text-decoration:none;">info@giotradegroup.co.za</a></p>
+        <p><strong>Telephone:</strong> +27 11 823 2235</p>
+      </div>
+    </div>
     <div class="modal-footer-note">&copy; 2026 GIOTRADE Group (Pty) Ltd</div>
   </div>
 </div>
@@ -512,11 +551,11 @@ h1,h2,h3,p,li,a{overflow-wrap:anywhere}
 }
 /* desktop: hero text block sits a little higher */
 @media (min-width:769px){
-  .hero__copy{top:59vh !important}
+  .hero__copy{top:53vh !important}
 }
 /* mobile: right-align hero copy and button */
 @media (max-width:768px){
-  .hero__copy{text-align:right !important;align-items:flex-end !important;margin-left:auto !important;margin-right:0 !important;left:auto !important;transform:translateY(20px) !important}
+  .hero__copy{text-align:right !important;align-items:flex-end !important;margin-left:auto !important;margin-right:0 !important;left:auto !important;transform:translateY(-10px) !important}
   .hero__headline,.hero__sub{text-align:right !important;margin-left:auto !important}
   .hero__copy .btn-findout{margin-left:auto !important;margin-right:0 !important;align-self:flex-end !important}
 }
