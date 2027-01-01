@@ -126,10 +126,10 @@ section[id]{scroll-margin-top:16px}
 .vid{aspect-ratio:16/9;background:var(--deep);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:2rem;margin-bottom:14px}
 .test{padding-top:0}
 @media(max-width:800px){.cal,.list{grid-template-columns:1fr}.grid button{min-height:44px}}
-</style></head><body>
+</style><style>.hero{padding-bottom:16px}#calendar,#material,#videos,#test{padding-top:32px;min-height:50vh}</style></head><body>
 <header><a href="/"><b>GIOTRADE</b> NEXGEN<sup style="font-size:.5em;font-weight:400;line-height:0;vertical-align:baseline;position:relative;top:-.65em;margin-left:.15em">&reg;</sup></a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" onclick="this.setAttribute('aria-expanded',document.getElementById('site-nav').classList.toggle('open'))">&#9776;</button><nav id="site-nav"><a href="/about-us">About Us</a><a href="/investment-solutions">Investment Solutions</a><a href="/technologies">Technologies</a><a href="/network">Network</a><a href="/nexgen">NexGen</a><a href="https://edustore.giotradegroup.co.za" target="_blank" rel="noopener">Edustore</a><a href="/nexgen#contact">Contact</a><a class="on" href="/members" aria-current="page">Members Area</a></nav></header>
 <section class="hero"><h1>Members Area</h1><p>Your sessions, study material, recordings and tests in one place.</p>
-<p><a class="btn" href="#calendar">Calendar</a> <a class="btn line" href="#material">Study material</a> <a class="btn line" href="#videos">Videos</a> <a class="btn line" href="#test">Assessments</a></p></section>
+<p id="tabs"><a class="btn" href="#calendar">Calendar</a> <a class="btn line" href="#material">Study material</a> <a class="btn line" href="#videos">Videos</a> <a class="btn line" href="#test">Assessments</a></p></section>
 <section id="calendar"><h2>Your calendar</h2><div class="cal"><div><div class="bar"><button class="btn line" id="prev" aria-label="Previous month">&lsaquo;</button><h3 id="month"></h3><button class="btn line" id="next" aria-label="Next month">&rsaquo;</button></div><div class="grid" id="grid"></div></div><div class="panel"><h3 id="day"></h3><div id="events" aria-live="polite"></div></div></div></section>
 <section id="material"><h2>Study material</h2><div class="list" id="mats"></div></section>
 <section id="videos"><h2>Recorded videos</h2><div class="list" id="vids"></div></section>
@@ -237,6 +237,19 @@ section[id]{scroll-margin-top:16px}
   })();
 </script>
 
+<script>
+(()=>{
+const links=[...document.querySelectorAll('#tabs a')],ids=links.map(a=>a.hash.slice(1));
+const show=()=>{
+ let cur=location.hash.slice(1);
+ if(!ids.includes(cur)||!document.getElementById(cur))cur='calendar';
+ ids.forEach(i=>{const s=document.getElementById(i);if(s)s.hidden=i!==cur});
+ links.forEach(a=>{const on=a.hash==='#'+cur;a.className=on?'btn':'btn line';on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+};
+links.forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);show()});
+addEventListener('popstate',show);addEventListener('hashchange',show);show();
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/supabase-client.js"></script>
 <script>
