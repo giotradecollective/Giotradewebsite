@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Members Area | GIOTRADE NexGen</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico">
+<title>Member login | GIOTRADE NexGen</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--plum:#3B1650;--deep:#2A0E3A;--gold:#F5B338;--tint:#F6F1F9;--ink:#21102B;--mute:#6b5a75}
@@ -89,7 +89,7 @@ header nav{gap:14px 30px}header nav a{font-size:1.15rem;font-weight:500;border-b
 .ticker-change.good{color:#00ff99;background:rgba(0,255,153,.1)}.ticker-change.bad{color:#ff7a7a;background:rgba(255,77,77,.14)}
 .ticker-sep{color:rgba(255,255,255,.2);margin-left:18px}
 @media(max-width:768px){.market-ticker{padding:8px 0}.ticker-item{font-size:10px;gap:6px;padding-left:14px}.ticker-change{font-size:8px}.ticker-sep{margin-left:8px}}
-@media(prefers-reduced-motion:reduce){.market-ticker{overflow-x:auto}.ticker-track{animation:none}.ticker-run[aria-hidden]{display:none}}
+
 header .burger{display:none;background:none;border:0;color:#3B1650;font-size:1.7rem;cursor:pointer}
 header nav{gap:10px 20px}header nav a{font-size:1rem}
 @media(max-width:800px){header .burger{display:block}header nav{display:none;width:100%;flex-direction:column}header nav.open{display:flex}header nav a{align-self:flex-start}}
@@ -126,176 +126,48 @@ section[id]{scroll-margin-top:16px}
 .vid{aspect-ratio:16/9;background:var(--deep);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:2rem;margin-bottom:14px}
 .test{padding-top:0}
 @media(max-width:800px){.cal,.list{grid-template-columns:1fr}.grid button{min-height:44px}}
-</style><style>.hero{padding-bottom:16px}#calendar,#material,#videos,#test{padding-top:32px;min-height:50vh}</style></head><body>
-<header><a href="/"><b>GIOTRADE</b> NEXGEN<sup style="font-size:.5em;font-weight:400;line-height:0;vertical-align:baseline;position:relative;top:-.65em;margin-left:.15em">&reg;</sup></a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" onclick="this.setAttribute('aria-expanded',document.getElementById('site-nav').classList.toggle('open'))">&#9776;</button><nav id="site-nav"><a href="/about-us">About Us</a><a href="/investment-solutions">Investment Solutions</a><a href="/technologies">Technologies</a><a href="/network">Network</a><a href="/nexgen">NexGen</a><a href="https://edustore.giotradegroup.co.za" target="_blank" rel="noopener">Edustore</a><a href="/nexgen#contact">Contact</a><a class="on" href="/members" aria-current="page">Members Area</a></nav></header>
-<section class="hero"><h1>Members Area</h1><p>Your sessions, study material, recordings and tests in one place.</p>
-<p id="tabs"><a class="btn" href="#calendar">Calendar</a> <a class="btn line" href="#material">Study material</a> <a class="btn line" href="#videos">Videos</a> <a class="btn line" href="#test">Assessments</a></p></section>
-<section id="calendar"><h2>Your calendar</h2><div class="cal"><div><div class="bar"><button class="btn line" id="prev" aria-label="Previous month">&lsaquo;</button><h3 id="month"></h3><button class="btn line" id="next" aria-label="Next month">&rsaquo;</button></div><div class="grid" id="grid"></div></div><div class="panel"><h3 id="day"></h3><div id="events" aria-live="polite"></div></div></div></section>
-<section id="material"><h2>Study material</h2><div class="list" id="mats"></div></section>
-<section id="videos"><h2>Recorded videos</h2><div class="list" id="vids"></div></section>
-<section id="test"><h2>Assessments</h2><h3>Upcoming</h3><div class="list" id="up"></div><h3>Results</h3><div class="list" id="res"></div></section>
-<footer id="contact"><div data-nosnippet style="display:contents">
-    <div style="flex: 1; min-width: 300px;">
-      <div class="footer__wordmark">GIOTRADE<sup style="font-size:.55rem;vertical-align:super;font-weight:300;">&reg;</sup></div>
-      <div class="footer__tagline">One Vision. Four Companies. Unlimited Possibilities.</div>
-      <p class="footer__copy">&copy; 2026 GIOTRADE Group (Pty) Ltd (Reg. No. 2026/608936/07). All Rights Reserved.</p>
-      <p class="footer__copy" style="margin-top:8px;">22 Fredman Dr, Sandown, Sandton, 2196</p>
-      <p class="footer__copy" style="margin-top:4px;"><a href="tel:+27877296803" style="color:rgba(255,255,255,0.17);text-decoration:none;">T +27 87 729 6803</a></p>
-      <p class="footer__copy" style="margin-top:4px;"><a href="mailto:info@giotradegroup.co.za" style="color:rgba(255,255,255,0.17);text-decoration:none;">info@giotradegroup.co.za</a></p>
-
-      <div style="margin-top:24px;">
-        <div style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(255,255,255,0.28); margin-bottom:12px;">Follow us on</div>
-        <div style="display:flex; align-items:center; gap:14px;">
-          <a href="https://x.com/giotradegroup" target="_blank" rel="noopener" aria-label="Follow us on X" style="display:flex; align-items:center; justify-content:center; width:34px; height:34px; border:1px solid rgba(255,255,255,0.14); border-radius:50%; transition:border-color .25s, background .25s;" onmouseover="this.style.borderColor='rgba(255,255,255,0.5)';this.style.background='rgba(255,255,255,0.06)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.14)';this.style.background='transparent';">
-            <svg width="14" height="14" viewBox="0 0 1200 1227" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M714.163 519.284L1160.89 0H1055.03L667.137 450.887L357.328 0H0L468.492 681.821L0 1226.37H105.866L515.491 750.218L842.672 1226.37H1200L714.137 519.284H714.163ZM569.165 687.828L521.697 619.934L144.011 79.6944H306.615L611.412 515.685L658.88 583.579L1055.08 1150.3H892.476L569.165 687.854V687.828Z" fill="rgba(255,255,255,0.7)"/>
-            </svg>
-          </a>
-          <a href="https://www.linkedin.com/company/giotradegroup" target="_blank" rel="noopener" aria-label="Follow us on LinkedIn" style="display:flex; align-items:center; justify-content:center; width:34px; height:34px; border:1px solid rgba(255,255,255,0.14); border-radius:50%; transition:border-color .25s, background .25s;" onmouseover="this.style.borderColor='rgba(255,255,255,0.5)';this.style.background='rgba(255,255,255,0.06)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.14)';this.style.background='transparent';">
-            <svg width="15" height="15" viewBox="0 0 448 512" fill="rgba(255,255,255,0.7)" xmlns="http://www.w3.org/2000/svg">
-              <path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- MIDDLE: GIOTRADE GROUP -->
-    <div style="flex: 1; min-width: 250px;">
-      <div style="font-size: 0.9rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; margin-bottom: 4px;">GIOTRADE <span style="color: rgba(255,255,255,0.2);">GROUP</span></div>
-      <div style="font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.25); font-style: italic; margin-bottom: 24px;">Powering our subsidiaries</div>
-      
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        <a href="/investment-solutions" style="display: flex; align-items: center; gap: 12px; text-decoration: none; transition: opacity 0.2s ease;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
-          <div style="width: 2px; height: 12px; background: rgba(255,255,255,0.1);"></div>
-          <div style="font-size: 0.75rem; letter-spacing: 0.08em; color: #fff; font-weight: 300;">GIOTRADE <span style="color: rgba(255,255,255,0.2);">Investment Solutions</span></div>
-        </a>
-        <a href="/technologies" style="display: flex; align-items: center; gap: 12px; text-decoration: none; transition: opacity 0.2s ease;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
-          <div style="width: 2px; height: 12px; background: rgba(255,255,255,0.1);"></div>
-          <div style="font-size: 0.75rem; letter-spacing: 0.08em; color: #fff; font-weight: 300;">GIOTRADE <span style="color: rgba(255,255,255,0.2);">Technologies</span></div>
-        </a>
-        <a href="/network" style="display: flex; align-items: center; gap: 12px; text-decoration: none; transition: opacity 0.2s ease;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
-          <div style="width: 2px; height: 12px; background: rgba(255,255,255,0.1);"></div>
-          <div style="font-size: 0.75rem; letter-spacing: 0.08em; color: #fff; font-weight: 300;">GIOTRADE <span style="color: rgba(255,255,255,0.2);">Network</span></div>
-        </a>
-        <a href="/nexgen" style="display: flex; align-items: center; gap: 12px; text-decoration: none; transition: opacity 0.2s ease;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
-          <div style="width: 2px; height: 12px; background: rgba(255,255,255,0.1);"></div>
-          <div style="font-size: 0.75rem; letter-spacing: 0.08em; color: #fff; font-weight: 300;">GIOTRADE <span style="color: rgba(255,255,255,0.2);">NexGen Programme</span></div>
-        </a>
-      </div>
-    </div>
-
-    <!-- RIGHT: LEGAL -->
-    <div style="display: flex; gap: 60px; min-width: 300px;">
-      <ul class="footer__links">
-        <li><a href="/privacy">Privacy Policy</a></li>
-        <li><a href="/terms">Terms of Use</a></li>
-      </ul>
-    </div>
-  </div></footer>
-<!-- COOKIE CONSENT BANNER -->
-<div id="cookie-banner">
-  <div class="cookie-banner__inner">
-    <div class="cookie-banner__text">
-      <p>We use cookies to keep the site running smoothly and to understand how it's used. See our <a href="/privacy">Privacy Policy</a> for details.</p>
-    </div>
-    <div class="cookie-banner__actions">
-      <button class="cookie-btn" onclick="giotradeCookieDecline()">Decline</button>
-      <button class="cookie-btn cookie-btn--accept" onclick="giotradeCookieAccept()">Accept</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function(){
-    var STORAGE_KEY = 'giotrade_cookie_consent';
-    var banner = document.getElementById('cookie-banner');
-
-    function getConsent(){
-      try { return localStorage.getItem(STORAGE_KEY); } catch(e){ return null; }
-    }
-    function setConsent(value){
-      try { localStorage.setItem(STORAGE_KEY, value); } catch(e){}
-    }
-
-    if (!getConsent()) {
-      banner.classList.add('active');
-    }
-
-    window.giotradeCookieAccept = function(){
-      setConsent('accepted');
-      banner.classList.remove('active');
-      // Analytics/marketing scripts that require consent can be
-      // initialized here once the user has accepted.
-    };
-
-    window.giotradeCookieDecline = function(){
-      setConsent('declined');
-      banner.classList.remove('active');
-      // Only essential/functional cookies should be set when declined.
-    };
-  })();
-</script>
-
-<script>
-(()=>{
-const links=[...document.querySelectorAll('#tabs a')],ids=links.map(a=>a.hash.slice(1));
-const show=()=>{
- let cur=location.hash.slice(1);
- if(!ids.includes(cur)||!document.getElementById(cur))cur='calendar';
- ids.forEach(i=>{const s=document.getElementById(i);if(s)s.hidden=i!==cur});
- links.forEach(a=>{const on=a.hash==='#'+cur;a.className=on?'btn':'btn line';on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-};
-links.forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);show()});
-addEventListener('popstate',show);addEventListener('hashchange',show);show();
-})();
-</script>
+</style></head><style>
+.auth{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:flex-end;min-height:max(660px,88vh);background:#F5E0BC}
+.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.box{width:min(46%,600px);box-sizing:border-box;padding:56px clamp(24px,5vw,80px);background:rgba(251,244,232,.76);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;color:#38323F}
+.box h1{font-size:2.5rem;font-weight:500;margin:0 0 6px;color:#38323F}
+.box .sub{margin:0 0 24px;color:#6b6270}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #d9cbb8}
+.tabs button.btn,.tabs button.btn.line{background:none;border:0;border-bottom:3px solid #A65030;border-radius:0;padding:8px 0;color:#38323F;font-weight:600}
+.tabs button.btn.line{border-color:transparent;color:#8a8090;font-weight:500}
+.box form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.box form[hidden]{display:none}
+.box label{display:grid;gap:6px;grid-column:1/-1;font-size:.95rem}
+.box label.half{grid-column:auto}
+.box input,.box select{font:inherit;width:100%;min-width:0;box-sizing:border-box;padding:13px 14px;border:1px solid #e3d5c3;border-radius:8px;background:#fffaf4;color:#38323F}
+.box :focus-visible{outline:3px solid #A65030;outline-offset:2px}
+.box label.show{display:flex;gap:8px;align-items:center;font-size:.85rem}
+.box .show input{width:auto;accent-color:#38323F}
+.box form>.btn{grid-column:1/-1;justify-self:start;border:0;border-radius:10px;padding:13px 40px;background:#38323F;color:#F3A27D;font-size:1.1rem;cursor:pointer}
+.box form>.btn:hover{background:#221d28;color:#fff}
+.box a{grid-column:1/-1;color:#38323F;font-size:.85rem}
+#ts{margin-top:20px;min-height:65px}#msg{font-weight:500}
+.pw{position:relative;display:block}.pw input{padding-right:52px!important}.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:40px;padding:10px;background:none;border:0;color:#38323F;cursor:pointer}.eye svg{width:24px;height:20px;display:block}.eye .slash{display:none}.eye[aria-pressed="true"] .slash{display:inline}
+.auth.auth{padding:0;margin:0;gap:0;align-items:stretch;grid-template-columns:none}
+.tabs button.btn{color:#38323F!important}.tabs button.btn.line{color:#6b6270!important}
+.box form>.btn{color:#F3A27D!important}
+@media(max-width:800px){.auth.auth{padding:150px 14px 40px}}
+@media(max-width:800px){.auth{display:block;padding:150px 14px 40px}.box{width:100%;border-radius:18px;padding:28px 22px}}
+@media(max-width:420px){.box label.half{grid-column:1/-1}}
+</style><body><header><a href="/"><b>GIOTRADE</b> NEXGEN<sup style="font-size:.5em;font-weight:400;line-height:0;vertical-align:baseline;position:relative;top:-.65em;margin-left:.15em">&reg;</sup></a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" onclick="this.setAttribute('aria-expanded',document.getElementById('site-nav').classList.toggle('open'))">&#9776;</button><nav id="site-nav"><a href="/about-us">About Us</a><a href="/investment-solutions">Investment Solutions</a><a href="/technologies">Technologies</a><a href="/network">Network</a><a href="/nexgen">NexGen</a><a href="https://edustore.giotradegroup.co.za" target="_blank" rel="noopener">Edustore</a><a href="/nexgen#contact">Contact</a><a class="on" href="/members" aria-current="page">Members Area</a></nav></header><section class="auth"><svg class="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M60 390C130 250 310 210 420 300S520 560 430 680 190 770 100 660 0 510 60 390Z" fill="#D2A47F"/><path d="M130 420C180 330 300 300 370 370S440 540 380 630 230 690 170 610 95 500 130 420Z" fill="#38323F"/><path d="M190 445C230 390 300 380 335 430S375 540 335 590 250 625 215 575 165 490 190 445Z" fill="#A65030"/><path d="M340 0H700C680 90 640 110 590 180S480 240 440 160 360 80 340 0Z" fill="#C36F48"/><path d="M400 0H680C660 80 620 90 570 140S480 150 450 90Z" fill="#563018"/><path d="M720 260C820 180 960 260 950 420S860 680 760 640 640 500 650 400 670 300 720 260Z" fill="#CC7C5F"/><path d="M750 280C840 220 950 300 930 430S850 640 770 610 680 490 690 400 710 315 750 280Z" fill="#7C8455"/><path d="M470 800C480 690 560 620 640 650S760 760 780 800Z" fill="#A65030"/><g fill="none" stroke="#38323F" stroke-width="16" stroke-linecap="round"><path d="M40 0C120 90 110 220 0 340"/><path d="M270 0C300 120 250 230 120 290"/><path d="M290 60C340 170 420 190 450 280S520 350 560 350"/><path d="M800 120C700 200 640 250 590 350S620 520 600 600 700 720 770 800"/></g><g fill="#38323F"><circle cx="175" cy="130" r="24"/><circle cx="160" cy="215" r="15"/><circle cx="520" cy="300" r="21"/><circle cx="575" cy="245" r="11"/><circle cx="520" cy="620" r="12"/><circle cx="340" cy="230" r="10"/></g></svg><div class="box"><h1 id="ttl">Welcome back</h1><p class="sub" id="sub">Log in to continue your NexGen journey.</p><div class="tabs"><button type="button" class="btn" data-t="in">Log in</button><button type="button" class="btn line" data-t="up">Create account</button></div><form id="in"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<span class="pw"><input name="password" type="password" required autocomplete="current-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20L20 4"/></svg></button></span></label><button class="btn">Log in</button><a href="/forgot-password">Forgot password?</a></form><form id="up" hidden><label class="half">Name<input name="name" type="text" required autocomplete="given-name"></label><label class="half">Surname<input name="surname" type="text" required autocomplete="family-name"></label><label class="half">Date of birth<input name="dob" type="date" required></label><label class="half">City<input name="city" type="text" required></label><label>NexGen programme<select name="programme" required><option value="">Choose a programme</option><option value="financial-literacy">Financial literacy</option><option value="entrepreneurship">Entrepreneurship</option><option value="investment-education">Investment education</option><option value="mentorship-skills">Mentorship and skills</option></select></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Create password (8+ characters)<span class="pw"><input name="password" type="password" required minlength="8" autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20L20 4"/></svg></button></span></label><button class="btn">Create account</button></form><div id="ts"></div><p id="msg" role="status"></p></div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/supabase-client.js"></script>
 <script>
-(async()=>{
-const $=id=>document.getElementById(id),db=supabaseClient;
-const{data:{session}}=await db.auth.getSession();
-if(!session)return location.replace('/members-login/');
-const{data:me}=await db.from('profiles').select('full_name,programme,member_code').eq('id',session.user.id).single();
-if(!me?.programme){$('calendar').innerHTML='<h2>No NexGen enrolment on this account</h2><p>Contact info@giotradegroup.co.za to be enrolled.</p>';['material','videos','test'].forEach(i=>$(i).remove());return}
-const el=(t,text,cls)=>{const e=document.createElement(t);e.textContent=text??'';if(cls)e.className=cls;return e};
-const out=el('button','Log out','btn line');out.onclick=async()=>{await db.auth.signOut();location.href='/members-login/'};
-document.querySelector('.hero').append(el('h2','Welcome back, '+(me.full_name||'').trim().split(/\s+/)[0]),el('p','Member code: '+me.member_code),out);
-const card=(title,text,href,label)=>{const c=el('article','','item');c.append(el('h3',title),el('p',text));if(href){const a=el('a',label,'btn');a.href=href;a.target='_blank';a.rel='noopener';c.append(a)}return c};
-const fill=(id,items,empty)=>$(id).replaceChildren(...(items.length?items:[el('p',empty)]));
-for(const[id,dir,label]of[['mats','materials','Open'],['vids','videos','Watch']]){
- const path=me.programme+'/'+dir,store=db.storage.from('nexgen');
- const{data,error}=await store.list(path);
- const items=[];for(const f of(data||[]).filter(f=>f.id&&!f.name.startsWith('.'))){const{data:u}=await store.createSignedUrl(path+'/'+f.name,3600);items.push(card(f.name,'',u?.signedUrl,label))}
- fill(id,items,error?'Could not load files. Refresh to try again.':'Nothing uploaded for your programme yet.');
-}
-const[{data:as},{data:rs}]=await Promise.all([db.from('nexgen_assessments').select('*').order('due_at'),db.from('nexgen_results').select('*')]);
-const grade=p=>p>=75?'Distinction':p>=50?'Pass':'Not yet competent';
-const done=new Map((rs||[]).map(r=>[r.assessment_id,r]));
-fill('up',(as||[]).filter(a=>!done.has(a.id)).map(a=>card(a.title,a.due_at?'Due '+new Date(a.due_at).toLocaleDateString('en-ZA'):'Open now',a.url,'Start')),'No upcoming assessments.');
-fill('res',(as||[]).filter(a=>done.has(a.id)).map(a=>{const r=done.get(a.id);return card(a.title,r.percent+'% ('+grade(r.percent)+'). '+(r.feedback||''))}),'No results yet.');
-const key=d=>d.toLocaleDateString('en-CA');
-let ev=[],sel=key(new Date()),view=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-async function load(){const{data}=await db.from('nexgen_sessions').select('*').order('starts_at');ev=data||[];draw()}
-function draw(){
- $('month').textContent=view.toLocaleDateString('en-ZA',{month:'long',year:'numeric'});
- $('grid').replaceChildren(...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>el('b',d)));
- for(let i=(view.getDay()+6)%7;i>0;i--)$('grid').append(el('span'));
- for(let n=1;n<=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();n++){
-  const k=key(new Date(view.getFullYear(),view.getMonth(),n)),b=el('button',n,k===sel?'sel':'');
-  if(ev.some(x=>key(new Date(x.starts_at))===k))b.append(el('i'));
-  b.setAttribute('aria-label',k);b.onclick=()=>{sel=k;draw()};$('grid').append(b)}
- $('day').textContent=new Date(sel+'T00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long'});
- fill('events',ev.filter(x=>key(new Date(x.starts_at))===sel).map(x=>{
-  const row=el('div','','ev');row.append(el('span',new Date(x.starts_at).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})+'  '+x.title+' ('+{open:'Open slot',invite:'Waiting for your confirmation',booked:'Confirmed'}[x.status]+')'));
-  if(x.status!=='booked'){const b=el('button',x.status==='open'?'Book slot':'Confirm','btn gold');b.onclick=async()=>{b.disabled=true;const{data,error}=await db.rpc('book_session',{sid:x.id});if(error||!data)alert('That slot could not be booked. It may have been taken.');load()};row.append(b)}
-  return row}),'Nothing scheduled. Days with a gold dot have sessions.');
-}
-$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);draw()};
-$('next').onclick=()=>{view.setMonth(view.getMonth()+1);draw()};
-load();
-})();
-</script>
-
+const $=id=>document.getElementById(id);
+let token=null,widget=null;
+window.onTurnstileLoad=()=>{widget=turnstile.render('#ts',{sitekey:'0x4AAAAAAF8YvMCyi3RvwnBb',callback:t=>token=t,'expired-callback':()=>token=null,'timeout-callback':()=>token=null,'error-callback':()=>{token=null;$('msg').textContent='Security check could not load. Refresh the page and try again.'}})};
+const ready=()=>token||($('msg').textContent='Please complete the security check first.',false);
+const reset=()=>{token=null;if(window.turnstile&&widget!==null)turnstile.reset(widget)};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{['in','up'].forEach(i=>$(i).hidden=i!==b.dataset.t);document.querySelectorAll('[data-t]').forEach(o=>o.className=o===b?'btn':'btn line');const up=b.dataset.t==='up';$('ttl').textContent=up?'Get started!':'Welcome back';$('sub').textContent=up?'Create your account and join the NexGen programme.':'Log in to continue your NexGen journey.';$('msg').textContent=''});
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')});
+$('in').onsubmit=async e=>{e.preventDefault();if(!ready())return;const v=Object.fromEntries(new FormData(e.target));const{error}=await supabaseClient.auth.signInWithPassword({email:v.email,password:v.password,options:{captchaToken:token}});reset();if(error)$('msg').textContent=error.message;else location.href='/members/'};
+$('up').onsubmit=async e=>{e.preventDefault();if(!ready())return;const v=Object.fromEntries(new FormData(e.target));$('msg').textContent='Creating your account…';
+const{error}=await supabaseClient.auth.signUp({email:v.email,password:v.password,options:{captchaToken:token,emailRedirectTo:new URL('/members/',location.origin).href,data:{full_name:v.name+' '+v.surname,surname:v.surname,date_of_birth:v.dob,city:v.city,programme:v.programme}}});
+reset();$('msg').textContent=error?error.message:'Check your email and confirm your address, then log in.';if(!error)e.target.reset()};
+</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </body></html>
