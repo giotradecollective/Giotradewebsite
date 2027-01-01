@@ -261,7 +261,7 @@ const{data:me}=await db.from('profiles').select('full_name,programme,member_code
 if(!me?.programme){$('calendar').innerHTML='<h2>No NexGen enrolment on this account</h2><p>Contact info@giotradegroup.co.za to be enrolled.</p>';['material','videos','test'].forEach(i=>$(i).remove());return}
 const el=(t,text,cls)=>{const e=document.createElement(t);e.textContent=text??'';if(cls)e.className=cls;return e};
 const out=el('button','Log out','btn line');out.onclick=async()=>{await db.auth.signOut();location.href='/members-login/'};
-document.querySelector('.hero').append(el('p',me.full_name+', member code '+me.member_code),out);
+document.querySelector('.hero').append(el('h2','Welcome back, '+(me.full_name||'').trim().split(/\s+/)[0]),el('p','Member code: '+me.member_code),out);
 const card=(title,text,href,label)=>{const c=el('article','','item');c.append(el('h3',title),el('p',text));if(href){const a=el('a',label,'btn');a.href=href;a.target='_blank';a.rel='noopener';c.append(a)}return c};
 const fill=(id,items,empty)=>$(id).replaceChildren(...(items.length?items:[el('p',empty)]));
 for(const[id,dir,label]of[['mats','materials','Open'],['vids','videos','Watch']]){
