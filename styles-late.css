@@ -34,57 +34,11 @@
   .cookie-btn{ flex:1; text-align:center; }
 }
 
-.mobile-store-fab{
-  display:none;
-}
 
 @media(max-width:768px){
 
-  .mobile-store-fab{
-    position:fixed;
-    right:18px;
-    bottom:20px;
-    z-index:9998;
 
-    width:58px;
-    height:58px;
 
-    border-radius:50%;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    background:rgba(8,8,8,0.88);
-    backdrop-filter:blur(14px);
-
-    border:1px solid rgba(255,255,255,0.12);
-
-    text-decoration:none;
-
-    box-shadow:
-      0 10px 30px rgba(0,0,0,0.45),
-      inset 0 1px 0 rgba(255,255,255,0.05);
-
-    transition:
-      transform .25s ease,
-      background .25s ease,
-      border-color .25s ease;
-
-  }
-
-  .mobile-store-fab svg{
-    width:24px;
-    height:24px;
-    color:#ffffff;
-    opacity:0.92;
-  }
-
-  .mobile-store-fab:hover{
-    transform:translateY(-3px) scale(1.05);
-    background:rgba(255,255,255,0.08);
-    border-color:rgba(255,255,255,0.22);
-  }
 
 }
 
@@ -112,4 +66,3 @@
     
   
 /* Hide the floating store (cart) button on mobile */
-.mobile-store-fab{display:none !important;}

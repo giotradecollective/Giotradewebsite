@@ -14,17 +14,6 @@ function closeMobileNav() {
   burger.setAttribute('aria-expanded', 'false');
   document.body.style.overflow = '';
 }
-function openStoreModal() {
-  document.getElementById('store-modal-overlay').classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-function closeStoreModal() {
-  document.getElementById('store-modal-overlay').classList.remove('active');
-  document.body.style.overflow = '';
-}
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeStoreModal();
-});
 
 (function(){
   var STORAGE_KEY = 'giotrade_cookie_consent';

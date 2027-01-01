@@ -479,11 +479,6 @@
 </div>
 
 
-<!-- INVESTMENT TOOLS STORE MODAL -->
-<div id="store-modal-overlay">
-  <button id="store-modal-close" onclick="closeStoreModal()">&#x2715; Close</button>
-  <iframe id="store-modal-frame" src="/store" title="Investment Tools Store"></iframe>
-</div>
 
 <script>
   function toggleMobileNav() {
@@ -502,32 +497,10 @@
     burger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
-  function openStoreModal() {
-    document.getElementById('store-modal-overlay').classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeStoreModal() {
-    document.getElementById('store-modal-overlay').classList.remove('active');
-    document.body.style.overflow = '';
-  }
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeStoreModal();
-  });
 </script>
 
 
 <!-- MOBILE FLOATING STORE BUTTON -->
-<a href="#" class="mobile-store-fab" onclick="openStoreModal(); return false;">
-  <svg viewBox="0 0 24 24" fill="none">
-    <path d="M3 4H5L7.2 14.2C7.3 14.7 7.7 15 8.2 15H17.4C17.9 15 18.3 14.7 18.4 14.2L20 7H6" 
-      stroke="currentColor" 
-      stroke-width="1.6" 
-      stroke-linecap="round" 
-      stroke-linejoin="round"/>
-    <circle cx="9" cy="19" r="1.2" fill="currentColor"/>
-    <circle cx="17" cy="19" r="1.2" fill="currentColor"/>
-  </svg>
-</a>
 
 <link rel="stylesheet" href="styles-late.css">
 <!-- Responsive safety layer: phones, foldables, tablets, laptops. Additive only; loaded last. -->
