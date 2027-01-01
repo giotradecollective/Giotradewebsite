@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member login | GIOTRADE NexGen</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#3B1650;--deep:#2A0E3A;--gold:#F5B338;--tint:#F6F1F9;--ink:#21102B;--mute:#6b5a75}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter Tight',Arial,sans-serif;background:#fff;color:var(--ink);line-height:1.55}
+header,section{padding-left:max(5vw,calc(50% - 560px));padding-right:max(5vw,calc(50% - 560px))}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px;background:var(--tint)}
+header a{color:var(--plum);text-decoration:none;font-size:.85rem}nav{display:flex;flex-wrap:wrap;gap:20px}
+section{padding-top:64px;padding-bottom:64px}h1,h2,h3{font-weight:500;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(2.4rem,5vw,4rem);line-height:1.05}h2{font-size:clamp(1.8rem,3.5vw,2.8rem);margin-bottom:32px}
+.hero,.cta{display:grid;grid-template-columns:1fr 1fr;gap:32px}.hero{background:var(--tint);align-items:end}.hero p{margin-bottom:18px;color:var(--mute)}
+.btn{display:inline-block;padding:11px 20px;border-radius:6px;background:var(--plum);color:#fff!important;font-weight:600;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.line{background:none;color:var(--plum)!important;border:1px solid var(--plum)}.gold{background:var(--gold);color:var(--ink)!important}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:28px}article{padding:12px;border-radius:12px}
+.pic,.people{background:var(--deep);border-radius:8px;display:grid;place-items:center;padding:20px}.pic{aspect-ratio:8/5}.pic svg,.people svg{width:100%;height:100%;max-height:100%}
+small{display:inline-block;margin:14px 0 6px;color:var(--plum);background:var(--tint);padding:2px 10px;border-radius:99px}
+.row{display:flex;justify-content:space-between;align-items:end;gap:16px}.row p,.why p{color:var(--mute);font-size:.92rem;margin-top:6px}
+.why{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:28px}.why i{display:block;width:28px;height:28px;border-radius:6px;background:var(--plum);border-bottom:6px solid var(--gold);margin-bottom:24px}
+.share{background:var(--tint);border-radius:10px;padding:22px}.share p{margin-bottom:16px}
+.cta{grid-template-columns:2fr 3fr;gap:16px;padding-top:0}.people{min-height:340px}
+.dark{background:linear-gradient(135deg,var(--plum),var(--deep));color:#fff;border-radius:8px;padding:40px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:40px}.dark h2{margin-bottom:16px}
+.faq{max-width:760px;margin:0 auto}.faq h2{text-align:center}summary{cursor:pointer;padding:18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}summary::after{content:"+";color:var(--plum)}details[open]{background:var(--tint);border-radius:8px}details[open] summary::after{content:"\2212"}details p{padding:0 18px 18px;color:var(--mute)}
+@media(max-width:800px){.hero,.cta,.cards,.why{grid-template-columns:1fr}.row{flex-direction:column;align-items:flex-start}}
+footer{background:var(--plum);color:#fff;padding:60px 4vw 40px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:40px}
+.footer__wordmark{font-size:1.32rem;font-weight:700;letter-spacing:.23em}.footer__tagline{font-size:.57rem;letter-spacing:.52em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+.footer__copy{font-size:.69rem;color:rgba(255,255,255,.65);margin-top:22px;letter-spacing:.04em}.footer__copy a{color:rgba(255,255,255,.65)!important}
+.footer__links{display:flex;flex-direction:column;gap:12px;list-style:none}.footer__links a{font-size:.75rem;font-weight:300;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.7);text-decoration:none}
+footer span[style*="rgba(255,255,255,0.2)"],footer span[style*="rgba(255,255,255,0.2);"]{color:rgba(255,255,255,.6)!important}
+footer div[style*="rgba(255,255,255,0.25)"],footer div[style*="rgba(255,255,255,0.28)"]{color:rgba(255,255,255,.6)!important}
+
+.blocks{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.blk{border-radius:10px;padding:32px;display:flex;flex-direction:column;gap:16px;min-height:300px}
+
+.blk h3{font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.05;letter-spacing:-.03em;font-weight:500}
+.blk p{font-size:1rem;margin:0;max-width:46ch}
+.blk .more{margin-top:auto;font-weight:600;font-size:.9rem;text-decoration:none;border-bottom:2px solid currentColor;align-self:flex-start;padding-bottom:2px}
+.b1{grid-column:span 7;background:var(--plum);color:#fff}.b1 p{color:#e6d6ee}.b1 .more{color:var(--gold)}
+.b2{grid-column:span 5;background:var(--gold);color:var(--ink)}.b2 p{color:#3a2a10}.b2 .more{color:var(--ink)}
+.b3{grid-column:span 5;background:var(--tint);color:var(--plum)}.b3 p{color:var(--mute)}.b3 .more{color:var(--plum)}
+.b4{grid-column:span 7;background:var(--deep);color:#fff}.b4 p{color:#e6d6ee}.b4 .more{color:var(--gold)}
+@media(max-width:800px){.blocks{grid-template-columns:1fr}.blk{grid-column:auto!important;min-height:0}}
+
+.blk{transition:background .2s,color .2s}
+.b1:hover,.b4:hover{background:var(--gold);color:var(--ink)}
+.b1:hover p,.b4:hover p{color:var(--ink)}
+.b1:hover .more,.b4:hover .more{color:var(--ink)}
+.b2:hover,.b3:hover{color:var(--ink)}
+.b3:hover h3,.b3:hover .more{color:var(--ink)}
+.b3:hover p{color:var(--ink)}
+.why{grid-template-columns:repeat(3,1fr) 1.4fr}
+.why{display:block}.share{padding:32px}.share p{max-width:70ch}
+.hero{align-items:start}.hero h1{margin-top:-.08em}
+header,.hero{background:repeating-linear-gradient(90deg,transparent 0 70px,rgba(59,22,80,.025) 70px 140px),var(--tint)}
+.hero{padding-top:150px;padding-bottom:56px;gap:32px 12%}.hero h1{margin-top:0;line-height:1.08}
+.pill{display:inline-block;border:1px solid #c9b5d4;border-radius:99px;padding:3px 14px;font-size:.75rem;color:var(--plum);margin-bottom:28px}
+@media(max-width:800px){.hero{padding-top:64px}}
+header>a{font-size:1.6rem}
+header{align-items:center;padding-top:28px;padding-bottom:28px}
+header nav{gap:14px 30px}header nav a{font-size:1.15rem;font-weight:500;border-bottom:2px solid transparent}header nav a.on,header nav a:hover{border-color:var(--gold)}
+.hero{padding-top:88px;padding-bottom:72px;align-items:start}.hero h1{margin-top:0;line-height:1}
+.hero p{font-size:1.15rem}.hero .btn{font-size:1rem;padding:14px 26px}
+@media(max-width:800px){header nav a{font-size:1rem}.hero{padding-top:40px}}
+.hero>.lead{display:block;background:none;padding:0}
+.loop{position:relative;aspect-ratio:1200/480;max-width:520px;margin-top:24px}
+.loop .sc{position:absolute;left:0;top:0;width:50%;height:100%}
+.loop .sc1,.loop .sc3{left:50%}
+.loop .sc2,.loop .sc3{opacity:0}
+.loop .dr{stroke-dasharray:1 2;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){
+.loop .sc{animation:turn 20s linear infinite}
+.loop .sc1{opacity:0}
+.loop .dr{animation:draw 20s linear infinite both}
+.loop .sc1,.loop .sc1 .dr{animation-delay:5s}
+.loop .sc2,.loop .sc2 .dr{animation-delay:10s}
+.loop .sc3,.loop .sc3 .dr{animation-delay:15s}
+}
+@keyframes turn{0%,25%{opacity:1}31%,100%{opacity:0}}
+@keyframes draw{0%{stroke-dashoffset:1}25%,99.9%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+.market-ticker{background:#2A0E3A;overflow:hidden;white-space:nowrap;padding:12px 0}
+.ticker-track{display:inline-flex;animation:tickerScroll 90s linear infinite}
+.market-ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tickerScroll{to{transform:translateX(-50%)}}
+.ticker-run{display:inline-flex}
+.ticker-item{display:inline-flex;align-items:center;gap:12px;padding-left:30px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ticker-label{color:rgba(255,255,255,.65)}.ticker-price{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.ticker-change{padding:3px 7px;border-radius:3px;font-size:10px;font-weight:600}
+.ticker-change.good{color:#00ff99;background:rgba(0,255,153,.1)}.ticker-change.bad{color:#ff7a7a;background:rgba(255,77,77,.14)}
+.ticker-sep{color:rgba(255,255,255,.2);margin-left:18px}
+@media(max-width:768px){.market-ticker{padding:8px 0}.ticker-item{font-size:10px;gap:6px;padding-left:14px}.ticker-change{font-size:8px}.ticker-sep{margin-left:8px}}
+
+header .burger{display:none;background:none;border:0;color:#3B1650;font-size:1.7rem;cursor:pointer}
+header nav{gap:10px 20px}header nav a{font-size:1rem}
+@media(max-width:800px){header .burger{display:block}header nav{display:none;width:100%;flex-direction:column}header nav.open{display:flex}header nav a{align-self:flex-start}}
+#cookie-banner { display: none; position: fixed; left: 0px; right: 0px; bottom: 0px; z-index: 99999; background: rgba(8, 8, 8, 0.97); backdrop-filter: blur(10px); border-top: 1px solid rgba(255, 255, 255, 0.12); padding: 22px 32px; font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
+#cookie-banner.active { display: flex; }
+.cookie-banner__inner { max-width: 1200px; margin: 0px auto; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.cookie-banner__text { flex: 1 1 0%; min-width: 240px; }
+.cookie-banner__text p { font-size: 0.82rem; font-weight: 300; color: rgba(255, 255, 255, 0.7); line-height: 1.7; margin: 0px; }
+.cookie-banner__text a { color: rgb(255, 255, 255); text-decoration: underline; text-underline-offset: 3px; }
+.cookie-banner__actions { display: flex; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
+.cookie-btn { font-family: inherit; font-size: 0.68rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; padding: 11px 22px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.5); background: none; color: rgb(255, 255, 255); transition: background 0.25s, color 0.25s; white-space: nowrap; }
+.cookie-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.cookie-btn--accept { background: rgb(255, 255, 255); color: rgb(10, 10, 10); border-color: rgb(255, 255, 255); }
+.cookie-btn--accept:hover { background: rgba(255, 255, 255, 0.85); }
+@media (max-width: 768px){#cookie-banner { padding: 18px 20px; }.cookie-banner__inner { flex-direction: column; align-items: stretch; gap: 16px; }.cookie-banner__actions { width: 100%; }.cookie-btn { flex: 1 1 0%; text-align: center; }}
+
+.hero{display:block}.hero p{max-width:52ch;margin-top:18px}
+section[id]{scroll-margin-top:16px}
+.btn{border:1px solid transparent;font-family:inherit;cursor:pointer}.btn.line{border-color:var(--plum)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.roles{display:flex;gap:8px;margin-bottom:20px}
+.cal{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid button{min-height:56px;border:0;border-radius:8px;background:var(--tint);font:inherit;color:var(--ink);cursor:pointer}
+.grid button.sel{background:var(--plum);color:#fff}
+.grid i{display:block;width:7px;height:7px;border-radius:9px;margin:4px auto 0;background:var(--gold)}
+.panel{background:var(--tint);border-radius:10px;padding:24px}
+.ev{background:#fff;border-radius:8px;padding:14px;margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.panel input{font:inherit;padding:10px;border:1px solid #c9b5d4;border-radius:6px;width:100%;margin-top:8px}
+.panel form{margin-top:18px}.panel form .btn{margin-top:10px}
+.list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.item{border:1px solid #e3d8ea;border-radius:10px;padding:22px}.item p{color:var(--mute);margin-top:8px}
+.vid{aspect-ratio:16/9;background:var(--deep);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:2rem;margin-bottom:14px}
+.test{padding-top:0}
+@media(max-width:800px){.cal,.list{grid-template-columns:1fr}.grid button{min-height:44px}}
+</style></head><style>.auth{display:grid;grid-template-columns:1fr 1fr;gap:48px;background:var(--tint);min-height:85vh;align-items:center}
+.art{display:grid;max-width:min(420px,45vh);margin-top:24px}.art.loop .sc{position:static;grid-area:1/1;width:100%;height:auto}.art .sc~.sc{opacity:0}.art .dr{stroke-dasharray:1 2;stroke:#3B1650}.auth{padding-top:40px;padding-bottom:40px}.auth>div{min-width:0}.box a{color:#3B1650}
+@media (prefers-reduced-motion:no-preference){
+.loop .sc{animation:turn 20s linear infinite}
+.loop .sc1{opacity:0}
+.loop .dr{animation:draw 20s linear infinite both}
+.loop .sc1,.loop .sc1 .dr{animation-delay:5s}
+.loop .sc2,.loop .sc2 .dr{animation-delay:10s}
+.loop .sc3,.loop .sc3 .dr{animation-delay:15s}
+}
+
+.box{background:#fff;border-radius:12px;padding:28px}.box form{display:grid;gap:12px;margin-top:20px}.box form[hidden],.box [hidden]{display:none}label{font-size:.85rem;display:grid;gap:4px}input,select{font:inherit;padding:10px;border:1px solid #cbb9d6;border-radius:6px;width:100%}button{font:inherit;cursor:pointer;border:0}@media(max-width:760px){.auth{grid-template-columns:1fr}}</style><body><header><a href="/"><b>GIOTRADE</b> NEXGEN<sup style="font-size:.5em;font-weight:400;line-height:0;vertical-align:baseline;position:relative;top:-.65em;margin-left:.15em">&reg;</sup></a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" onclick="this.setAttribute('aria-expanded',document.getElementById('site-nav').classList.toggle('open'))">&#9776;</button><nav id="site-nav"><a href="/about-us">About Us</a><a href="/investment-solutions">Investment Solutions</a><a href="/technologies">Technologies</a><a href="/network">Network</a><a href="/nexgen">NexGen</a><a href="https://edustore.giotradegroup.co.za" target="_blank" rel="noopener">Edustore</a><a href="/nexgen#contact">Contact</a><a class="on" href="/members" aria-current="page">Members Area</a></nav></header><section class="auth"><div><h1>Your NexGen space starts here</h1><p>Sessions, study material, recordings and assessments for your programme.</p><div class="art loop"><svg class="sc sc0" viewBox="0 0 600 560" role="img" aria-label="Two people sharing an idea" fill="none" stroke="#3B1650" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="300" cy="215" r="48" fill="#F5B338" stroke="none"/><path class="dr" pathLength="1" d="M0 520 L30 518 C43 453 82 434 128 424 C140 414 140 394 137 382 C82 388 69 349 88 336 C36 342 43 278 88 281 C50 238 102 200 128 235 C128 180 199 180 192 222 C225 186 277 226 238 255 C258 264 251 278 244 274 C248 290 246 300 251 307 C258 320 272 336 274 344 C272 352 259 352 254 352 C256 359 261 365 254 370 C264 375 254 383 251 384 C256 401 244 411 225 409 C212 409 196 404 189 398 C189 414 191 427 202 435 C244 446 277 466 290 518 C300 500 270 420 285 360 C295 320 280 300 270 270 C235 225 255 160 300 160 C345 160 365 225 330 270 C320 300 305 320 315 360 C325 420 290 500 310 518 C323 466 356 446 398 435 C409 427 411 414 411 398 C404 404 388 409 375 409 C356 411 344 401 349 384 C346 383 336 375 346 370 C339 365 344 359 346 352 C341 352 328 352 326 344 C328 336 342 320 349 307 C354 300 352 290 356 274 C388 232 466 284 472 304 C460 258 401 252 356 258 C388 193 466 219 498 271 C531 297 479 427 512 460 C531 440 479 349 463 382 C460 394 460 414 472 424 C518 434 557 453 570 518 L600 520"/><path class="dr" pathLength="1" d="M213 313q12 -10 23 0 M363 313q12 -10 23 0"/></svg><svg class="sc sc1" viewBox="0 0 600 560" role="img" aria-label="A mentor and a learner reading together" fill="none" stroke="#3B1650" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(600 0) scale(-1 1)"><circle cx="300" cy="215" r="48" fill="#F5B338" stroke="none"/><path class="dr" pathLength="1" d="M600 520 L580 518 C584 470 562 440 522 424 C492 412 474 405 468 388 C502 372 516 340 510 305 C520 250 480 204 427 204 C390 203 362 222 354 250 C348 265 352 278 350 290 C344 303 334 316 330 324 C332 331 342 332 348 332 C347 338 343 343 349 348 C343 354 348 360 352 362 C346 378 356 390 374 389 C384 389 396 386 404 380 C406 396 406 408 400 416 C388 426 376 434 372 448 L372 446 L366 484 C344 476 318 480 300 496 C282 480 256 476 234 484 L228 446 C250 438 282 446 300 464 L300 496 L300 464 C318 446 350 438 372 446 C350 438 318 446 300 464 C282 446 250 438 228 446 C209.4 440.9 202.1 435.4 202.1 435.4 C196.6 428 195.6 418.8 197.5 408.7 C205.8 413.3 215 415.1 223.2 414.2 C238.9 414.2 247.2 405 242.6 391.2 C246.2 389.4 250.8 384.8 245.3 379.2 C250.8 374.6 247.2 370 246.2 365.4 C251.8 365.4 261.9 363.6 262.8 357.2 C259.1 350.7 250.8 339.7 245.3 328.6 C243.5 318.5 246.2 308.4 240.7 297.4 C233.4 269.8 209.4 255 180 255 C170.8 255 163.4 256.9 157.9 260.6 C172.6 234.8 154.2 212.7 132.2 216.4 C106.4 220.1 102.7 255 126.6 269.8 C102.7 286.3 95.4 315.8 100.9 343.4 C104.6 369.1 119.3 389.4 141.4 404.1 C143.2 415.1 138.6 425.2 124.8 431.7 C78.8 446.4 43.8 466.6 34 518 L0 520"/><path class="dr" pathLength="1" d="M212.2 336 q10 -9 20 0 M365 302q11 -10 22 0 M376 280a24 24 0 1 0 0 48a24 24 0 1 0 0 -48 M400 302 L450 310 M355 250C392 262 438 248 452 226C452 272 468 304 488 318"/></g></svg><svg class="sc sc2" viewBox="0 0 600 560" role="img" aria-label="One person helping another with their business" fill="none" stroke="#3B1650" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="300" cy="215" r="48" fill="#F5B338" stroke="none"/><path class="dr" pathLength="1" d="M0 520 L10 518 C28 462 66 440 116 424 C131 417 136 406 134 394 C96 392 72 352 88 326 C60 318 56 270 86 256 C64 232 88 196 120 204 C122 172 172 168 180 200 C204 180 238 200 228 232 C258 230 268 262 242 278 C248 290 245 301 247 312 C253 324 262 336 266 343 C265 350 254 352 248 352 C249 357 253 362 247 367 C253 373 248 378 244 380 C249 395 240 405 223 405 C214 406 204 404 200 428 C202 452 208 480 216 496 L384 496 L350 484 L350 422 L250 422 L250 484 L350 484 L250 484 L216 496 L384 496 C392 480 398 452 400 428 C396 404 386 406 377 405 C360 405 351 395 356 380 C352 378 347 373 353 367 C347 362 351 357 352 352 C346 352 335 350 334 343 C338 336 347 324 353 312 C355 301 352 290 358 278 C362 240 392 214 428 214 C474 214 508 248 508 300 C508 340 492 376 466 394 C464 406 469 417 484 424 C534 440 572 462 590 518 L600 520"/><path class="dr" pathLength="1" d="M211 320q11 -10 22 0 M367 320q11 -10 22 0 M196 96 L404 96 L426 134 Q405 164 384 134 Q363 164 342 134 Q321 164 300 134 Q279 164 258 134 Q237 164 216 134 Q195 164 174 134 L196 96 M358 264C392 272 438 262 462 238C466 286 482 326 508 344"/></svg><svg class="sc sc3" viewBox="0 0 600 560" role="img" aria-label="One person teaching another about investing" fill="none" stroke="#3B1650" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="300" cy="215" r="48" fill="#F5B338" stroke="none"/><path class="dr" pathLength="1" d="M0 520 L10 518 C28 462 66 440 116 424 C131 417 136 406 134 394 C114 384 100 364 94 336 C76 340 60 350 46 372 C38 320 60 280 94 272 C100 240 126 214 166 212 C204 210 238 236 242 278 C248 290 245 301 247 312 C253 324 262 336 266 343 C265 350 254 352 248 352 C249 357 253 362 247 367 C253 373 248 378 244 380 C249 395 240 405 223 405 C214 406 204 404 200 428 C202 452 208 480 216 496 L246 496 L246 468 L278 468 L278 496 L284 496 L284 446 L316 446 L316 496 L322 496 L322 424 L354 424 L354 496 L384 496 C392 480 398 452 400 428 C396 404 386 406 377 405 C360 405 351 395 356 380 C352 378 347 373 353 367 C347 362 351 357 352 352 C346 352 335 350 334 343 C338 336 347 324 353 312 C355 301 352 290 358 278 C366 248 392 232 424 232 C434 232 442 234 448 238 C432 210 452 186 476 190 C504 194 508 232 482 248 C508 266 516 298 510 328 C506 356 490 378 466 394 C464 406 469 417 484 424 C534 440 572 462 590 518 L600 520"/><path class="dr" pathLength="1" d="M211 320q11 -10 22 0 M367 320q11 -10 22 0 M190 150 L256 112 L298 134 L396 72 M364 70 L398 71 L389 104 M378 298a24 24 0 1 0 0 48a24 24 0 1 0 0 -48 M402 320 L450 328"/></svg><svg class="sc sc0" viewBox="0 0 600 560" role="img" aria-label="Two people sharing an idea" fill="none" stroke="#FBEFD9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="300" cy="215" r="48" fill="#F5B338" stroke="none"/><path class="dr" pathLength="1" d="M0 520 L30 518 C43 453 82 434 128 424 C140 414 140 394 137 382 C82 388 69 349 88 336 C36 342 43 278 88 281 C50 238 102 200 128 235 C128 180 199 180 192 222 C225 186 277 226 238 255 C258 264 251 278 244 274 C248 290 246 300 251 307 C258 320 272 336 274 344 C272 352 259 352 254 352 C256 359 261 365 254 370 C264 375 254 383 251 384 C256 401 244 411 225 409 C212 409 196 404 189 398 C189 414 191 427 202 435 C244 446 277 466 290 518 C300 500 270 420 285 360 C295 320 280 300 270 270 C235 225 255 160 300 160 C345 160 365 225 330 270 C320 300 305 320 315 360 C325 420 290 500 310 518 C323 466 356 446 398 435 C409 427 411 414 411 398 C404 404 388 409 375 409 C356 411 344 401 349 384 C346 383 336 375 346 370 C339 365 344 359 346 352 C341 352 328 352 326 344 C328 336 342 320 349 307 C354 300 352 290 356 274 C388 232 466 284 472 304 C460 258 401 252 356 258 C388 193 466 219 498 271 C531 297 479 427 512 460 C531 440 479 349 463 382 C460 394 460 414 472 424 C518 434 557 453 570 518 L600 520"/><path class="dr" pathLength="1" d="M213 313q12 -10 23 0 M363 313q12 -10 23 0"/></svg></div></div>
+<div class="box"><button class="btn" data-t="in">Log in</button> <button class="btn line" data-t="up">Create account</button>
+<form id="in"><label>Email<input name="email" type="email" required ></label><label>Password<input name="password" type="password" required ></label><button class="btn">Log in</button><a href="/forgot-password">Forgot password?</a></form>
+<form id="up" hidden><label>Name<input name="name" type="text" required ></label><label>Surname<input name="surname" type="text" required ></label><label>Date of birth<input name="dob" type="date" required ></label><label>City<input name="city" type="text" required ></label><label>NexGen programme<select name="programme" required><option value="">Choose a programme</option><option value="financial-literacy">Financial literacy</option><option value="entrepreneurship">Entrepreneurship</option><option value="investment-education">Investment education</option><option value="mentorship-skills">Mentorship and skills</option></select></label><label>Email<input name="email" type="email" required ></label><label>Create password (8+ characters)<input name="password" type="password" required minlength="8"></label><button class="btn">Create account</button></form>
+<div id="ts" style="margin-top:16px;min-height:65px"></div><p id="msg" role="status"></p></div></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/supabase-client.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let token=null,widget=null;
+window.onTurnstileLoad=()=>{widget=turnstile.render('#ts',{sitekey:'0x4AAAAAAF8YvMCyi3RvwnBb',callback:t=>token=t,'expired-callback':()=>token=null,'timeout-callback':()=>token=null,'error-callback':()=>{token=null;$('msg').textContent='Security check could not load. Refresh the page and try again.'}})};
+const ready=()=>token||($('msg').textContent='Please complete the security check first.',false);
+const reset=()=>{token=null;if(window.turnstile&&widget!==null)turnstile.reset(widget)};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{['in','up'].forEach(i=>$(i).hidden=i!==b.dataset.t);document.querySelectorAll('[data-t]').forEach(o=>o.className=o===b?'btn':'btn line');$('msg').textContent=''});
+$('in').onsubmit=async e=>{e.preventDefault();if(!ready())return;const v=Object.fromEntries(new FormData(e.target));const{error}=await supabaseClient.auth.signInWithPassword({email:v.email,password:v.password,options:{captchaToken:token}});reset();if(error)$('msg').textContent=error.message;else location.href='/members/'};
+$('up').onsubmit=async e=>{e.preventDefault();if(!ready())return;const v=Object.fromEntries(new FormData(e.target));$('msg').textContent='Creating your account…';
+const{error}=await supabaseClient.auth.signUp({email:v.email,password:v.password,options:{captchaToken:token,emailRedirectTo:new URL('/members/',location.origin).href,data:{full_name:v.name+' '+v.surname,surname:v.surname,date_of_birth:v.dob,city:v.city,programme:v.programme}}});
+reset();$('msg').textContent=error?error.message:'Check your email and confirm your address, then log in.';if(!error)e.target.reset()};
+</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
+</body></html>
